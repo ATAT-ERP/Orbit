@@ -51,4 +51,20 @@ object NetworkModule {
     val cloudRepository: CloudRepository by lazy {
         CloudRepository(cloudService)
     }
+
+    private val accountingService: AccountingService by lazy {
+        retrofit.create(AccountingService::class.java)
+    }
+
+    val accountingRepository: AccountingRepository by lazy {
+        AccountingRepository(accountingService)
+    }
+
+    private val billingService: BillingService by lazy {
+        retrofit.create(BillingService::class.java)
+    }
+
+    val billingRepository: BillingRepository by lazy {
+        BillingRepository(billingService)
+    }
 }

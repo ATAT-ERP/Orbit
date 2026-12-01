@@ -13,6 +13,7 @@ import com.example.orbit.ui.cloud.CloudViewModel
 import com.example.orbit.ui.company.CompanySelectionScreen
 import com.example.orbit.ui.company.CompanySelectionViewModel
 import com.example.orbit.ui.home.HomeScreen
+import com.example.orbit.ui.home.HomeViewModel
 import com.example.orbit.ui.login.LoginScreen
 import com.example.orbit.ui.login.LoginViewModel
 import com.example.orbit.ui.profile.ProfileScreen
@@ -70,7 +71,19 @@ fun AppNavigation(
         }
 
         composable(Routes.HOME) {
+            val homeViewModel: HomeViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return HomeViewModel(
+                            NetworkModule.accountingRepository,
+                            NetworkModule.billingRepository
+                        ) as T
+                    }
+                }
+            )
             HomeScreen(
+                viewModel = homeViewModel,
                 onLogout = {
                     onLogout()
                     // Navegamos a LOGIN y limpiamos TODO el historial
