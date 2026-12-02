@@ -34,7 +34,8 @@ fun HomeScreen(
     onLogout: () -> Unit,
     onChangeCompany: () -> Unit,
     onOpenProfile: () -> Unit,
-    onOpenCloud: () -> Unit
+    onOpenCloud: () -> Unit,
+    onOpenInvoices: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -119,6 +120,9 @@ fun HomeScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onOpenCloud, modifier = Modifier.fillMaxWidth()) {
                         Text("Archivos")
+                    }
+                    OutlinedButton(onClick = onOpenInvoices, modifier = Modifier.fillMaxWidth()) {
+                        Text("Comprobantes")
                     }
                     OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) {
                         Text("Mi perfil")

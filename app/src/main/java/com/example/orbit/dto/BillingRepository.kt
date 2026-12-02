@@ -5,4 +5,27 @@ class BillingRepository(private val billingService: BillingService) {
     suspend fun getInvoices(companyId: String): NetworkResult<List<InvoiceDto>> {
         return safeApiCall { billingService.getInvoices(companyId) }
     }
+
+    suspend fun getInvoice(companyId: String, invoiceId: Int): NetworkResult<InvoiceDto> {
+        return safeApiCall { billingService.getInvoice(companyId, invoiceId) }
+    }
+
+    suspend fun getCreditNotes(companyId: String): NetworkResult<List<CreditNoteDto>> {
+        return safeApiCall { billingService.getCreditNotes(companyId) }
+    }
+
+    suspend fun getCreditNote(companyId: String, creditNoteId: Int): NetworkResult<CreditNoteDto> {
+        return safeApiCall { billingService.getCreditNote(companyId, creditNoteId) }
+    }
+
+    suspend fun getCreditNoteItems(
+        companyId: String,
+        creditNoteId: Int
+    ): NetworkResult<List<CreditNoteItemDto>> {
+        return safeApiCall { billingService.getCreditNoteItems(companyId, creditNoteId) }
+    }
+
+    suspend fun getPointsOfSale(companyId: String): NetworkResult<List<PointOfSaleDto>> {
+        return safeApiCall { billingService.getPointsOfSale(companyId) }
+    }
 }

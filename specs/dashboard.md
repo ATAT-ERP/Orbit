@@ -9,7 +9,7 @@ Mostrar en la pantalla de inicio (Home) un resumen contable de la empresa activa
 1. Tras elegir empresa, Orbit abre Home, titulada "Panel de trabajo".
 2. Orbit consulta en NexusBack el historial de asientos y los comprobantes de la empresa activa. Mientras espera muestra un estado de carga.
 3. Se muestran la empresa activa, la cantidad de asientos, la cantidad de comprobantes y los últimos movimientos.
-4. Los accesos rápidos abren Archivos y Mi perfil (el botón Atrás vuelve a Home) y "Cambiar de empresa" vuelve a la selección de empresa. "Cerrar sesión" se mantiene.
+4. Los accesos rápidos abren Archivos, Comprobantes y Mi perfil (el botón Atrás vuelve a Home) y "Cambiar de empresa" vuelve a la selección de empresa. "Cerrar sesión" se mantiene.
 
 ## Decisión de Orbit: comportamientos y estados
 
@@ -20,7 +20,7 @@ Mostrar en la pantalla de inicio (Home) un resumen contable de la empresa activa
 - Estados: carga, contenido y error con reintento cuando falla el historial de asientos. Si la empresa no tiene asientos, el contenido muestra "Todavía no hay movimientos contables.".
 - Mensajes de error genéricos, como en el panel web: un error devuelto por NexusBack se presenta como "No se pudo cargar el resumen contable." y un fallo de conexión con el mensaje de conexión común de Orbit. En estos casos los listados consumidos no devuelven códigos `NEX-*`.
 - Si el listado de comprobantes no responde con éxito (por ejemplo, 404 porque la empresa no tiene perfil fiscal), el indicador muestra "No disponible", sin detallar la causa ni mostrar un 0, y el resto del panel se muestra igual.
-- Los accesos rápidos llevan solo a pantallas existentes. Comprobantes, asientos y reportes se agregarán con sus issues (#18, #19 y #20).
+- Los accesos rápidos llevan solo a pantallas existentes: Archivos, Comprobantes ([`billing.md`](billing.md)) y Mi perfil. Asientos y reportes se agregarán con sus issues (#19 y #20).
 - Los accesos rápidos y "Cerrar sesión" están visibles en todos los estados.
 
 ## Dependencias
@@ -45,6 +45,6 @@ Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa 
 ## Excluidos
 
 - Gráficos, filtros y selección de períodos.
-- Pantallas de comprobantes, asientos y reportes (#18, #19 y #20).
+- Pantallas de asientos y reportes (#19 y #20).
 - Tipo de actividad y CUIT de la empresa, que el panel web muestra: `CompanyDto` no los incluye.
 - Indicadores de vencimientos ("Pulso de gestión" del panel web): no forman parte del issue.
