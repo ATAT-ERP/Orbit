@@ -17,7 +17,7 @@ Fuentes verificadas en NexusBack, revisión `13abaa7`: `apps/users/api/urls.py`,
 ## Decisión de Orbit: flujo y estados
 
 1. Al abrir Orbit, comprobar si el proveedor de autenticación puede recuperar una sesión. Mostrar carga mientras se determina el resultado, sin presentar contenido protegido.
-2. Si no hay sesión válida o recuperable, solicitar email y contraseña. Durante el ingreso, mostrar carga e impedir envíos duplicados. Si se acepta, avanzar a la selección de empresa; si se rechaza, permanecer en el ingreso y permitir corregir o reintentar.
+2. Si no hay sesión válida o recuperable, solicitar email y contraseña. Durante el ingreso, mostrar carga e impedir envíos duplicados. Si se acepta, avanzar a la selección de empresa; si se rechaza, permanecer en el ingreso y permitir corregir o reintentar. La contraseña se muestra oculta, y una casilla "Mostrar contraseña" permite verla, como el botón equivalente del ingreso de PortalWeb.
 3. Si se recupera una sesión, usar su access token para consultar NexusBack cuando corresponda. El acceso protegido depende también de la respuesta de NexusBack. Un rechazo por permisos se presenta como tal; no se convierte automáticamente en sesión expirada.
 4. Si el access token deja de ser válido, usar únicamente el mecanismo oficial de Supabase que se verifique para intentar recuperar la sesión. Si no se consigue, retirar el acceso protegido y solicitar un nuevo ingreso. Evitar ciclos de reintento.
 5. Al solicitar cierre de sesión, finalizar inmediatamente el acceso local, limpiar el estado autenticado y la empresa activa, y volver al acceso público. Informar por separado si una revocación remota falla; no comunicarla como exitosa.
