@@ -6,7 +6,7 @@ Permitir que el usuario autenticado consulte y descargue los archivos de su empr
 
 ## Flujo principal
 
-1. Desde Home, el botón "Archivos" abre la pantalla. El botón Atrás de Android vuelve a Home.
+1. Desde el menú lateral o desde el acceso rápido de Home, "Archivos" abre la pantalla. El botón Atrás de Android vuelve a Home.
 2. Orbit consulta los archivos de la empresa activa en NexusBack. Mientras espera muestra un estado de carga; si la consulta falla, muestra el error y permite reintentar.
 3. Cada archivo se presenta con su nombre, su tamaño y su fecha de creación.
 4. Al tocar un archivo, Orbit pide la URL de descarga a NexusBack y delega la descarga al sistema Android, que guarda el archivo en la carpeta Descargas.
@@ -15,7 +15,8 @@ Permitir que el usuario autenticado consulte y descargue los archivos de su empr
 ## Decisión de Orbit: comportamientos y estados
 
 - La pantalla observa la empresa activa. Al cambiar de empresa el listado se vuelve a pedir, pasando antes por el estado de carga, de modo que nunca se muestran archivos de la empresa anterior.
-- Estados del listado: carga, contenido, vacío y error. El error ofrece reintentar.
+- Estados del listado: carga, contenido, vacío y error. El error ofrece reintentar. El cambio entre estados usa un fundido breve.
+- Cada archivo se muestra en una tarjeta con su ícono, nombre, tamaño y fecha, y un ícono de descarga que indica la acción al tocarla. El título está en la barra superior ([`navigation.md`](navigation.md)).
 - `NEX-DOC-002` en el listado se presenta como falta de acceso a los archivos de la empresa, porque el mensaje literal del backend ("Documento no encontrado") no describe la situación en un listado. El código recibido se usa para elegir el mensaje, no se reemplaza por un error genérico.
 - Un fallo de conexión se informa por separado de un error devuelto por NexusBack.
 - La URL firmada se pide recién al tocar el archivo, se entrega al sistema y se descarta. No se guarda ni se reutiliza, porque expira al minuto.

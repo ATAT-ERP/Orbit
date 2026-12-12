@@ -1,140 +1,184 @@
 package com.example.orbit.ui.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import com.example.orbit.ui.accounting.AccountingLabels
+import com.example.orbit.ui.common.ErrorMessage
+import com.example.orbit.ui.common.IconBadge
+import com.example.orbit.ui.common.PanelCard
+import com.example.orbit.ui.common.SectionTitle
+import com.example.orbit.ui.common.formatDate
 
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
-    onLogout: () -> Unit,
-    onChangeCompany: () -> Unit,
-    onOpenProfile: () -> Unit,
     onOpenCloud: () -> Unit,
-    onOpenInvoices: () -> Unit
+    onOpenInvoices: () -> Unit,
+    onOpenJournalEntries: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                Text(text = "Panel de trabajo", style = MaterialTheme.typography.headlineSmall)
-            }
-
-            when (val state = uiState) {
-                is HomeUiState.Loading -> item {
-                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Carga, error y contenido se reemplazan con un fundido corto
+        AnimatedContent(
+            targetState = uiState,
+            modifier = Modifier.fillMaxWidth(),
+            contentKey = { it::class },
+            transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(200)) },
+            label = "Panel"
+        ) { state ->
+            when (state) {
+                is HomeUiState.Loading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
                         CircularProgressIndicator()
                     }
                 }
 
-                is HomeUiState.Error -> item {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(text = state.message, color = MaterialTheme.colorScheme.error)
-                        Button(onClick = { viewModel.retry() }) {
+                is HomeUiState.Error -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ErrorMessage(state.message)
+                        Button(
+                            onClick = { viewModel.retry() },
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
                             Text("Reintentar")
                         }
                     }
                 }
 
-                is HomeUiState.Content -> {
-                    item {
-                        SummaryCard(
-                            label = "Empresa activa",
-                            value = state.companyName,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                    item {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            SummaryCard(
-                                label = "Asientos",
-                                value = state.journalEntryCount.toString(),
-                                modifier = Modifier.weight(1f)
-                            )
-                            SummaryCard(
-                                label = "Comprobantes",
-                                value = state.invoiceCount?.toString() ?: "No disponible",
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    item {
-                        Text(text = "Últimos movimientos", style = MaterialTheme.typography.titleMedium)
-                    }
-                    if (state.latestEntries.isEmpty()) {
-                        item {
-                            Text("Todavía no hay movimientos contables.")
-                        }
-                    } else {
-                        items(state.latestEntries, key = { it.id }) { entry ->
-                            ListItem(
-                                headlineContent = { Text(entry.description) },
-                                supportingContent = {
-                                    Text("N° ${entry.number} · ${formatDate(entry.accountingDate)}")
-                                },
-                                trailingContent = { Text(statusLabel(entry.status)) }
-                            )
-                        }
-                    }
-                }
+                is HomeUiState.Content -> DashboardContent(state)
             }
+        }
 
-            item {
-                Text(text = "Accesos rápidos", style = MaterialTheme.typography.titleMedium)
-            }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onOpenCloud, modifier = Modifier.fillMaxWidth()) {
-                        Text("Archivos")
-                    }
-                    OutlinedButton(onClick = onOpenInvoices, modifier = Modifier.fillMaxWidth()) {
-                        Text("Comprobantes")
-                    }
-                    OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) {
-                        Text("Mi perfil")
-                    }
-                    OutlinedButton(onClick = onChangeCompany, modifier = Modifier.fillMaxWidth()) {
-                        Text("Cambiar de empresa")
-                    }
+        SectionTitle("Accesos rápidos")
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            QuickAccess(label = "Archivos", icon = Icons.Outlined.Cloud, onClick = onOpenCloud)
+            QuickAccess(label = "Comprobantes", icon = Icons.Outlined.Receipt, onClick = onOpenInvoices)
+            QuickAccess(label = "Asientos contables", icon = Icons.Outlined.Description, onClick = onOpenJournalEntries)
+        }
+    }
+}
+
+@Composable
+private fun DashboardContent(state: HomeUiState.Content) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        PanelCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                IconBadge(Icons.Outlined.Business)
+                Column {
+                    Text(
+                        text = "Empresa activa",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = state.companyName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
-            item {
-                TextButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
-                    Text("Cerrar sesión")
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatCard(
+                label = "Asientos",
+                value = state.journalEntryCount.toString(),
+                icon = Icons.Outlined.Description,
+                modifier = Modifier.weight(1f)
+            )
+            StatCard(
+                label = "Comprobantes",
+                value = state.invoiceCount?.toString() ?: "No disponible",
+                icon = Icons.Outlined.Receipt,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        SectionTitle("Últimos movimientos")
+        PanelCard(modifier = Modifier.fillMaxWidth()) {
+            if (state.latestEntries.isEmpty()) {
+                Text(
+                    text = "Todavía no hay movimientos contables.",
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                state.latestEntries.forEachIndexed { index, entry ->
+                    if (index > 0) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    }
+                    ListItem(
+                        headlineContent = { Text(entry.description) },
+                        supportingContent = {
+                            Text("N° ${entry.number} · ${formatDate(entry.accountingDate)}")
+                        },
+                        trailingContent = {
+                            Text(
+                                text = AccountingLabels.status(entry.status),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    )
                 }
             }
         }
@@ -142,25 +186,53 @@ fun HomeScreen(
 }
 
 @Composable
-private fun SummaryCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium)
-            Text(text = value, style = MaterialTheme.typography.titleLarge)
+private fun StatCard(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
+    PanelCard(modifier = modifier) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconBadge(icon)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold
+            )
         }
     }
 }
 
-private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-
-private fun formatDate(accountingDate: String): String {
-    return LocalDate.parse(accountingDate).format(dateFormatter)
-}
-
-private fun statusLabel(status: String): String {
-    return when (status) {
-        "POSTED" -> "Publicado"
-        "REVERSED" -> "Revertido"
-        else -> status
+// Acceso a una sección: ícono, nombre y flecha
+@Composable
+private fun QuickAccess(label: String, icon: ImageVector, onClick: () -> Unit) {
+    PanelCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            IconBadge(icon)
+            Text(
+                text = label,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

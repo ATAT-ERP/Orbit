@@ -9,19 +9,19 @@ Mostrar en la pantalla de inicio (Home) un resumen contable de la empresa activa
 1. Tras elegir empresa, Orbit abre Home, titulada "Panel de trabajo".
 2. Orbit consulta en NexusBack el historial de asientos y los comprobantes de la empresa activa. Mientras espera muestra un estado de carga.
 3. Se muestran la empresa activa, la cantidad de asientos, la cantidad de comprobantes y los últimos movimientos.
-4. Los accesos rápidos abren Archivos, Comprobantes y Mi perfil (el botón Atrás vuelve a Home) y "Cambiar de empresa" vuelve a la selección de empresa. "Cerrar sesión" se mantiene.
+4. Los accesos rápidos abren Archivos, Comprobantes y Asientos contables (el botón Atrás vuelve a Home). Mi perfil, el cambio de empresa y el cierre de sesión están en el menú lateral ([`navigation.md`](navigation.md)).
 
 ## Decisión de Orbit: comportamientos y estados
 
-- La estructura adapta el panel de PortalWeb (`src/pages/home/HomePage.vue`) a una sola columna con componentes de Material 3: empresa activa, indicadores, últimos movimientos y accesos rápidos. Los colores salen del tema.
+- La estructura adapta el panel de PortalWeb (`src/pages/home/HomePage.vue`) a una sola columna con componentes de Material 3: empresa activa, indicadores, últimos movimientos y accesos rápidos, en tarjetas blancas con borde y con íconos, como los paneles de la web. El título "Panel de trabajo" está en la barra superior. Los colores salen del tema.
 - La pantalla observa la empresa activa. Al cambiar de empresa vuelve a consultar, pasando antes por el estado de carga, de modo que nunca muestra datos de la empresa anterior.
 - Los indicadores son la cantidad de elementos que devuelven los listados de NexusBack; Orbit no calcula saldos ni importes. Asientos: historial contable (`POSTED` y `REVERSED`, sin borradores). Comprobantes: facturas.
 - Últimos movimientos: los 5 asientos más recientes del historial. NexusBack los entrega en orden contable ascendente (fecha y número) y Orbit invierte el orden para mostrar primero el más reciente. Cada uno muestra descripción, número, fecha (`dd/MM/yyyy`) y estado con los mismos textos que PortalWeb: "Publicado" y "Revertido".
-- Estados: carga, contenido y error con reintento cuando falla el historial de asientos. Si la empresa no tiene asientos, el contenido muestra "Todavía no hay movimientos contables.".
+- Estados: carga, contenido y error con reintento cuando falla el historial de asientos; el cambio entre ellos usa un fundido breve. Si la empresa no tiene asientos, el contenido muestra "Todavía no hay movimientos contables.".
 - Mensajes de error genéricos, como en el panel web: un error devuelto por NexusBack se presenta como "No se pudo cargar el resumen contable." y un fallo de conexión con el mensaje de conexión común de Orbit. En estos casos los listados consumidos no devuelven códigos `NEX-*`.
 - Si el listado de comprobantes no responde con éxito (por ejemplo, 404 porque la empresa no tiene perfil fiscal), el indicador muestra "No disponible", sin detallar la causa ni mostrar un 0, y el resto del panel se muestra igual.
-- Los accesos rápidos llevan solo a pantallas existentes: Archivos, Comprobantes ([`billing.md`](billing.md)) y Mi perfil. Asientos y reportes se agregarán con sus issues (#19 y #20).
-- Los accesos rápidos y "Cerrar sesión" están visibles en todos los estados.
+- Los accesos rápidos llevan solo a secciones existentes: Archivos, Comprobantes ([`billing.md`](billing.md)) y Asientos contables ([`accounting.md`](accounting.md)), como filas con ícono, nombre y flecha. Reportes se agregará con su issue (#20). Mi perfil, "Cambiar de empresa" y "Cerrar sesión" dejaron de estar en Home porque el menú lateral ya los ofrece en todas las secciones.
+- Los accesos rápidos están visibles en todos los estados.
 
 ## Dependencias
 
@@ -45,6 +45,6 @@ Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa 
 ## Excluidos
 
 - Gráficos, filtros y selección de períodos.
-- Pantallas de asientos y reportes (#19 y #20).
+- Pantalla de reportes (#20).
 - Tipo de actividad y CUIT de la empresa, que el panel web muestra: `CompanyDto` no los incluye.
 - Indicadores de vencimientos ("Pulso de gestión" del panel web): no forman parte del issue.

@@ -17,12 +17,14 @@ Fuentes verificadas en NexusBack, revisión `13abaa7`: `apps/users/api/urls.py`,
 ## Decisión de Orbit: flujo y estados
 
 1. Al abrir Orbit, comprobar si el proveedor de autenticación puede recuperar una sesión. Mostrar carga mientras se determina el resultado, sin presentar contenido protegido.
-2. Si no hay sesión válida o recuperable, solicitar email y contraseña. Durante el ingreso, mostrar carga e impedir envíos duplicados. Si se acepta, avanzar a la selección de empresa; si se rechaza, permanecer en el ingreso y permitir corregir o reintentar. La contraseña se muestra oculta, y una casilla "Mostrar contraseña" permite verla, como el botón equivalente del ingreso de PortalWeb.
+2. Si no hay sesión válida o recuperable, solicitar email y contraseña. Durante el ingreso, mostrar carga e impedir envíos duplicados. Si se acepta, avanzar a la selección de empresa; si se rechaza, permanecer en el ingreso y permitir corregir o reintentar. La contraseña se muestra oculta, y un ícono de ojo dentro del campo permite verla u ocultarla, como el botón equivalente del ingreso de PortalWeb.
 3. Si se recupera una sesión, usar su access token para consultar NexusBack cuando corresponda. El acceso protegido depende también de la respuesta de NexusBack. Un rechazo por permisos se presenta como tal; no se convierte automáticamente en sesión expirada.
 4. Si el access token deja de ser válido, usar únicamente el mecanismo oficial de Supabase que se verifique para intentar recuperar la sesión. Si no se consigue, retirar el acceso protegido y solicitar un nuevo ingreso. Evitar ciclos de reintento.
 5. Al solicitar cierre de sesión, finalizar inmediatamente el acceso local, limpiar el estado autenticado y la empresa activa, y volver al acceso público. Informar por separado si una revocación remota falla; no comunicarla como exitosa.
 
 Una navegación directa a una pantalla protegida sin acceso válido lleva al ingreso. Tras autenticarse, el usuario continúa el flujo correspondiente y selecciona empresa si la funcionalidad la requiere. No se puede volver a contenido protegido mediante navegación hacia atrás después de cerrar o perder la sesión.
+
+La pantalla de ingreso adapta la de PortalWeb (`src/pages/auth/LoginPage.vue`) a una columna: arriba la marca "A.T.A.T. ERP" con "Gestión clara para tu empresa" y debajo una tarjeta "Iniciar sesión" con los campos Email y Contraseña con sus íconos, el mensaje de error en un recuadro y el botón "Ingresar". La tarjeta entra con un fundido breve. No se incluyen "¿Olvidaste tu contraseña?", porque la recuperación está fuera de alcance, ni "Volver al inicio", porque Orbit no tiene una página de inicio pública.
 
 ## Decisión de Orbit: errores
 

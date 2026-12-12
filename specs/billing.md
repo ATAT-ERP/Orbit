@@ -6,17 +6,17 @@ Consultar desde Orbit los comprobantes de la empresa activa registrados en el m�
 
 ## Flujo principal
 
-1. Desde Home, el acceso rápido "Comprobantes" abre la lista. El botón Atrás vuelve a Home.
+1. Desde el menú lateral o desde el acceso rápido de Home, "Comprobantes" abre la lista. El botón Atrás vuelve a Home.
 2. Orbit consulta las facturas y las notas de crédito de la empresa activa. Mientras espera muestra un estado de carga.
 3. Cada comprobante muestra tipo, número, fecha de emisión, receptor, total y estado.
 4. Al tocar un comprobante se abre su detalle. El botón Atrás vuelve a la lista.
 
 ## Decisión de Orbit: comportamientos y estados
 
-- La funcionalidad imita la pantalla "Comprobantes" de PortalWeb (`src/pages/billing/InvoicesPage.vue`), adaptada a Android: mismos documentos, datos, textos, etiquetas y mensajes de error. La tabla se presenta como lista y el diálogo de detalle como pantalla.
+- La funcionalidad imita la pantalla "Comprobantes" de PortalWeb (`src/pages/billing/InvoicesPage.vue`), adaptada a Android: mismos documentos, datos, textos, etiquetas y mensajes de error. La tabla se presenta como lista de tarjetas (tipo, número, fecha y receptor, con el total y el estado a la derecha) y el diálogo de detalle como pantalla, con cada grupo de datos en una tarjeta. El título está en la barra superior y el cambio entre estados usa un fundido breve.
 - Facturas y notas de crédito se muestran en una sola lista ordenada por fecha de creación e id, del más reciente al más antiguo, como en PortalWeb.
 - Número: la factura muestra su número formateado; la nota de crédito, el número de su punto de venta y su correlativo, para lo cual se consultan los puntos de venta (si no se encuentra, se muestra "ID" y el identificador). Los borradores muestran "Sin número".
-- Las fechas se muestran como `dd/MM/aaaa`, y "—" cuando no existen. Estados: "Borrador", "Emitida" y "Cancelada". Los importes se muestran tal como los devuelve NexusBack, sin recalcularlos ni reformatearlos.
+- Las fechas se muestran como `dd/MM/aaaa`, y "—" cuando no existen. Estados: "Borrador", "Emitida" y "Cancelada". Los importes se muestran con formato argentino (`1.210,00`), igual que en las pantallas contables de PortalWeb y en el resto de Orbit, a partir del texto decimal que devuelve NexusBack y sin recalcularlos (`ui/common/Formats.kt`). La pantalla de comprobantes de PortalWeb los muestra sin formato.
 - El tipo y el concepto de la factura llegan como texto desde NexusBack. El tipo de nota de crédito, el tipo de documento, la condición de IVA, la alícuota y el tratamiento fiscal se traducen con las mismas tablas de PortalWeb (`src/constants/billing.constants.js`), que coinciden con los enums de NexusBack.
 - Estados de la lista: carga, contenido, vacío ("No se encontraron comprobantes.") y error con reintento. La lista observa la empresa activa y vuelve a consultar al cambiarla.
 - Errores de la lista, como en PortalWeb: por cada listado que falla se muestra "No se pudieron cargar facturas." o "No se pudieron cargar notas de crédito." seguido del motivo. 403: falta de permiso para consultar la compañía. 404: la compañía necesita un perfil fiscal para consultar sus comprobantes. Otro error: "Intentá nuevamente.". Un fallo de conexión usa el mensaje de conexión común de Orbit. Si falla solo la consulta de puntos de venta, la lista se muestra igual.
@@ -28,7 +28,7 @@ Consultar desde Orbit los comprobantes de la empresa activa registrados en el m�
 
 Contrato consumido: [`docs/nexusback/billing.md`](../docs/nexusback/billing.md).
 Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
-Acceso desde Home: [`dashboard.md`](dashboard.md).
+Acceso desde el menú lateral ([`navigation.md`](navigation.md)) y desde Home ([`dashboard.md`](dashboard.md)).
 
 ## Criterios de aceptación
 
