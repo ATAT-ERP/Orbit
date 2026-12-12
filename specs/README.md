@@ -19,7 +19,13 @@ Marcar explícitamente **Confirmado en NexusBack** para hechos comprobados en el
 
 Antes de implementar, leer la spec correspondiente y verificar los contratos necesarios contra NexusBack. No interpretar funcionalidades futuras como existentes ni inventar rutas, campos, estados del backend o códigos de error. Mantener la spec actualizada cuando cambien decisiones o contratos. Si difiere del backend real, informar la discrepancia antes de implementar; no modificar NexusBack ni ampliar el alcance móvil solo para satisfacer una suposición documental.
 
-## Specs iniciales
+## Specs
 
 - [Autenticación](auth.md)
 - [Selección de empresa](company.md)
+- [Navegación](navigation.md)
+- [Dashboard de resumen contable (Home)](dashboard.md)
+- [Perfil de usuario](profile.md)
+- [Archivos (Cloud)](cloud.md)
+- [Comprobantes (Billing)](billing.md)
+- [Asientos contables (Accounting)](accounting.md)

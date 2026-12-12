@@ -6,7 +6,7 @@ Permitir que el usuario autenticado consulte sus datos personales y modifique su
 
 ## Flujo principal
 
-1. Desde Home, el botón "Mi perfil" abre la pantalla. El botón Atrás de Android vuelve a Home.
+1. Desde el menú lateral, "Mi perfil" abre la pantalla. El botón Atrás de Android vuelve a Home.
 2. Orbit consulta el perfil en NexusBack con la sesión vigente. Mientras espera muestra un estado de carga; si la consulta falla, muestra el error y permite reintentar.
 3. El email se muestra como dato informativo (no editable). Nombre y apellido se muestran como campos editables.
 4. "Guardar" envía los cambios y "Descartar" vuelve a los valores guardados. Ambos se habilitan solo si hay cambios y no hay un guardado en curso.
@@ -18,6 +18,7 @@ Permitir que el usuario autenticado consulte sus datos personales y modifique su
 - Tras guardar correctamente, la pantalla muestra los datos devueltos por NexusBack.
 - Si el guardado falla, se conserva lo escrito y se muestra el error. Un fallo de conexión se informa por separado de un error devuelto por NexusBack.
 - La pantalla solo es accesible desde la navegación protegida, con una sesión válida.
+- Presentación: el email en una tarjeta con ícono y, en otra, los campos de nombre y apellido con "Descartar" y "Guardar" lado a lado. El error al guardar se muestra en un recuadro y el cambio entre carga, error y contenido usa un fundido breve. El título está en la barra superior ([`navigation.md`](navigation.md)).
 
 ## Dependencias
 

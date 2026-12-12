@@ -2,10 +2,15 @@ package com.example.orbit.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
-
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val TextPrimary = Color(0xFF1F2933) // Texto principal y fondo del menú lateral
+val TextSecondary = Color(0xFF3B4F5E) // Texto secundario
+val PrimaryRed = Color(0xFFA63D46) // Botones principales
+val Accent = Color(0xFFCA6771) // Acento, elemento activo y errores
+val AccentBackground = Color(0xFFF9EDEE) // Fondo de elementos activos
+val DangerBackground = Color(0xFFF5E9EB) // Fondo de mensajes de error
+val Background = Color(0xFFF6F7F5) // Fondo general de las pantallas
+val Surface = Color(0xFFFFFFFF) // Tarjetas y campos
+val Border = Color(0xFFE1E6E8) // Bordes y divisores
+val SurfaceDisabled = Color(0xFFE1E6E8) // Elementos deshabilitados
+val NavigationTextMuted = Color(0xB8FFFFFF) // Opciones no seleccionadas del menú lateral
+val NavigationActive = Color(0x14FFFFFF) // Fondo de la opción seleccionada del menú lateral
