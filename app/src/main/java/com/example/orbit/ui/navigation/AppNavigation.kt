@@ -37,6 +37,8 @@ import com.example.orbit.ui.accounting.JournalEntriesScreen
 import com.example.orbit.ui.accounting.JournalEntriesViewModel
 import com.example.orbit.ui.accounting.JournalEntryDetailScreen
 import com.example.orbit.ui.accounting.JournalEntryDetailViewModel
+import com.example.orbit.ui.accounting.ReportsScreen
+import com.example.orbit.ui.accounting.ReportsViewModel
 import com.example.orbit.ui.billing.BillingDocumentKind
 import com.example.orbit.ui.billing.InvoiceDetailScreen
 import com.example.orbit.ui.billing.InvoiceDetailViewModel
@@ -60,6 +62,7 @@ private val drawerRoutes = setOf(
     Routes.CLOUD,
     Routes.INVOICES,
     Routes.JOURNAL_ENTRIES,
+    Routes.REPORTS,
     Routes.PROFILE
 )
 
@@ -72,6 +75,7 @@ private fun screenTitle(route: String?): String? = when (route) {
     Routes.INVOICE_DETAIL -> "Detalle del comprobante"
     Routes.JOURNAL_ENTRIES -> "Asientos contables"
     Routes.JOURNAL_ENTRY_DETAIL -> "Detalle del asiento"
+    Routes.REPORTS -> "Libros y balances"
     else -> null
 }
 
@@ -222,7 +226,8 @@ fun AppNavigation(
                         viewModel = homeViewModel,
                         onOpenCloud = { openSection(Routes.CLOUD) },
                         onOpenInvoices = { openSection(Routes.INVOICES) },
-                        onOpenJournalEntries = { openSection(Routes.JOURNAL_ENTRIES) }
+                        onOpenJournalEntries = { openSection(Routes.JOURNAL_ENTRIES) },
+                        onOpenReports = { openSection(Routes.REPORTS) }
                     )
                 }
 
@@ -328,6 +333,18 @@ fun AppNavigation(
                         }
                     )
                     JournalEntryDetailScreen(viewModel = journalEntryDetailViewModel)
+                }
+
+                composable(Routes.REPORTS) {
+                    val reportsViewModel: ReportsViewModel = viewModel(
+                        factory = object : ViewModelProvider.Factory {
+                            @Suppress("UNCHECKED_CAST")
+                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                                return ReportsViewModel(NetworkModule.accountingRepository) as T
+                            }
+                        }
+                    )
+                    ReportsScreen(viewModel = reportsViewModel)
                 }
             }
         }
