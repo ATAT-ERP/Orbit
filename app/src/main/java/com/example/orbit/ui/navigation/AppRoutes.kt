@@ -6,6 +6,7 @@ object Routes {
     const val HOME = "home"
     const val PROFILE = "profile"
     const val CLOUD = "cloud"
+    const val CLOUD_UPLOAD = "cloud_upload"
     const val INVOICES = "invoices"
     const val INVOICE_DETAIL = "invoice_detail/{kind}/{id}"
     const val JOURNAL_ENTRIES = "journal_entries"

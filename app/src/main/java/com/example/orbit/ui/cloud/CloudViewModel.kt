@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
+// NEX-DOC-002 en Cloud: la empresa no es del usuario
+const val NO_FILES_ACCESS_MESSAGE = "No tenés acceso a los archivos de esta empresa."
+
 sealed interface CloudUiState {
     data object Loading : CloudUiState
     data class Content(val files: List<CloudFileDto>) : CloudUiState
@@ -79,7 +82,7 @@ class CloudViewModel(private val cloudRepository: CloudRepository) : ViewModel()
                 is NetworkResult.Error -> {
                     _uiState.value = CloudUiState.Error(
                         if (result.code == "NEX-DOC-002") {
-                            "No tenés acceso a los archivos de esta empresa."
+                            NO_FILES_ACCESS_MESSAGE
                         } else {
                             result.message
                         }

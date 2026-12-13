@@ -45,6 +45,8 @@ import com.example.orbit.ui.billing.InvoiceDetailViewModel
 import com.example.orbit.ui.billing.InvoicesScreen
 import com.example.orbit.ui.billing.InvoicesViewModel
 import com.example.orbit.ui.cloud.CloudScreen
+import com.example.orbit.ui.cloud.CloudUploadScreen
+import com.example.orbit.ui.cloud.CloudUploadViewModel
 import com.example.orbit.ui.cloud.CloudViewModel
 import com.example.orbit.ui.company.CompanySelectionScreen
 import com.example.orbit.ui.company.CompanySelectionViewModel
@@ -66,10 +68,14 @@ private val drawerRoutes = setOf(
     Routes.PROFILE
 )
 
+// Marca que deja la pantalla de subida en Archivos al volver con un documento cargado
+private const val CLOUD_UPLOADED_KEY = "cloud_uploaded"
+
 // Título de la barra superior; null en las pantallas que no la muestran
 private fun screenTitle(route: String?): String? = when (route) {
     Routes.HOME -> "Panel de trabajo"
     Routes.CLOUD -> "Archivos"
+    Routes.CLOUD_UPLOAD -> "Subir documento"
     Routes.INVOICES -> "Comprobantes"
     Routes.PROFILE -> "Mi perfil"
     Routes.INVOICE_DETAIL -> "Detalle del comprobante"
@@ -243,7 +249,7 @@ fun AppNavigation(
                     ProfileScreen(viewModel = profileViewModel)
                 }
 
-                composable(Routes.CLOUD) {
+                composable(Routes.CLOUD) { backStackEntry ->
                     val cloudViewModel: CloudViewModel = viewModel(
                         factory = object : ViewModelProvider.Factory {
                             @Suppress("UNCHECKED_CAST")
@@ -252,7 +258,36 @@ fun AppNavigation(
                             }
                         }
                     )
-                    CloudScreen(viewModel = cloudViewModel)
+                    val savedState = backStackEntry.savedStateHandle
+                    val uploaded by savedState.getStateFlow(CLOUD_UPLOADED_KEY, false).collectAsState()
+                    CloudScreen(
+                        viewModel = cloudViewModel,
+                        uploaded = uploaded,
+                        onUploadedHandled = { savedState[CLOUD_UPLOADED_KEY] = false },
+                        onUpload = {
+                            navController.navigate(Routes.CLOUD_UPLOAD) { launchSingleTop = true }
+                        }
+                    )
+                }
+
+                composable(Routes.CLOUD_UPLOAD) {
+                    val cloudUploadViewModel: CloudUploadViewModel = viewModel(
+                        factory = object : ViewModelProvider.Factory {
+                            @Suppress("UNCHECKED_CAST")
+                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                                return CloudUploadViewModel(NetworkModule.cloudRepository) as T
+                            }
+                        }
+                    )
+                    CloudUploadScreen(
+                        viewModel = cloudUploadViewModel,
+                        onUploaded = {
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle
+                                ?.set(CLOUD_UPLOADED_KEY, true)
+                            navController.popBackStack()
+                        }
+                    )
                 }
 
                 composable(Routes.INVOICES) {

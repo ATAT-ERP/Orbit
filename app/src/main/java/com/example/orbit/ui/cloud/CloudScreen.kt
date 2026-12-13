@@ -27,10 +27,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.InsertDriveFile
+import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -42,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,14 +56,22 @@ import com.example.orbit.dto.CloudFileDto
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.IconBadge
 import com.example.orbit.ui.common.PanelCard
+import com.example.orbit.ui.common.formatSize
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 
 @Composable
-fun CloudScreen(viewModel: CloudViewModel) {
+fun CloudScreen(
+    viewModel: CloudViewModel,
+    uploaded: Boolean,
+    onUploadedHandled: () -> Unit,
+    onUpload: () -> Unit
+) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -80,10 +91,29 @@ fun CloudScreen(viewModel: CloudViewModel) {
         }
     }
 
-    // El Scaffold se mantiene solo para mostrar los avisos de descarga
+    // Al volver de una subida exitosa se recarga la lista y se avisa.
+    // El aviso va en otra corrutina: apagar la marca reinicia este efecto y no debe cortarlo.
+    LaunchedEffect(uploaded) {
+        if (uploaded) {
+            onUploadedHandled()
+            viewModel.retry()
+            scope.launch { snackbarHostState.showSnackbar("Documento cargado correctamente.") }
+        }
+    }
+
+    // El Scaffold se mantiene para los avisos y el botón de subir documento
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = onUpload,
+                icon = { Icon(Icons.Outlined.Upload, contentDescription = null) },
+                text = { Text("Subir documento") },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
+        }
     ) { innerPadding ->
         // Carga, vacío, error y lista se reemplazan con un fundido corto
         AnimatedContent(
@@ -130,7 +160,8 @@ fun CloudScreen(viewModel: CloudViewModel) {
                 is CloudUiState.Content -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        // Espacio abajo para que el botón de subir no tape el último archivo
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(state.files) { file: CloudFileDto ->
@@ -165,7 +196,7 @@ private fun FileRow(file: CloudFileDto, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            IconBadge(Icons.Outlined.InsertDriveFile)
+            IconBadge(Icons.AutoMirrored.Outlined.InsertDriveFile)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = file.name,
@@ -191,14 +222,6 @@ private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 private fun formatDate(createdAt: String): String {
     return OffsetDateTime.parse(createdAt).format(dateFormatter)
-}
-
-private fun formatSize(bytes: Long): String {
-    return when {
-        bytes >= 1_048_576 -> "%.1f MB".format(bytes / 1_048_576.0)
-        bytes >= 1024 -> "%.0f KB".format(bytes / 1024.0)
-        else -> "$bytes B"
-    }
 }
 
 private fun needsStoragePermission(context: Context): Boolean {

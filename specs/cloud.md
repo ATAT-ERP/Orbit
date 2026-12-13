@@ -2,7 +2,7 @@
 
 ## Objetivo y alcance
 
-Permitir que el usuario autenticado consulte y descargue los archivos de su empresa activa desde Orbit, usando el módulo Cloud de NexusBack. No incluye subida, edición, borrado, categorías, búsqueda, filtros ni visores de PDF, Excel u otros formatos.
+Permitir que el usuario autenticado consulte, descargue y cargue los archivos de su empresa activa desde Orbit, usando el módulo Cloud de NexusBack. La carga desde el dispositivo se agregó en el issue #21. No incluye edición, borrado, categorías, búsqueda, filtros ni visores de PDF, Excel u otros formatos.
 
 ## Flujo principal
 
@@ -11,6 +11,22 @@ Permitir que el usuario autenticado consulte y descargue los archivos de su empr
 3. Cada archivo se presenta con su nombre, su tamaño y su fecha de creación.
 4. Al tocar un archivo, Orbit pide la URL de descarga a NexusBack y delega la descarga al sistema Android, que guarda el archivo en la carpeta Descargas.
 5. La pantalla informa el inicio de la descarga, o el error si no pudo prepararse.
+
+## Carga de documentos (#21)
+
+1. En Archivos, el botón flotante "Subir documento" abre la pantalla "Subir documento". La barra muestra la flecha para volver; Atrás vuelve a Archivos sin cambios.
+2. La pantalla muestra la compañía activa donde se guarda el documento, el botón "Elegir archivo", la ayuda "PDF, JPG, PNG, DOCX o XLSX. Máximo 6 MiB.", el nombre opcional y el botón "Subir documento".
+3. "Elegir archivo" abre el selector de documentos de Android (`OpenDocument`), filtrado a los cinco tipos que acepta NexusBack. Al elegir uno se muestran su nombre y su tamaño, y el botón pasa a "Cambiar archivo".
+4. Al subir, el botón muestra "Subiendo..." con un indicador de carga, y la pantalla queda deshabilitada hasta la respuesta.
+5. Si la carga sale bien, Orbit vuelve a Archivos, recarga el listado y muestra "Documento cargado correctamente.". Si falla, el error se muestra en la misma pantalla y se puede reintentar sin volver a elegir el archivo.
+
+### Decisión de Orbit en la carga
+
+- Igual que la web, Orbit rechaza al elegirlo un archivo de más de 6 MiB ("El archivo no puede superar los 6 MiB."), sin leer su contenido ni enviarlo. Sin archivo elegido se muestra "Seleccioná un archivo para continuar.".
+- El nombre se envía sin espacios al principio ni al final; si queda vacío no se envía y NexusBack usa el nombre del archivo. Un nombre de más de 255 caracteres se marca en el campo ("Máximo 255 caracteres.") porque el mensaje del backend llega en inglés.
+- Errores: con `NEX-DOC-001` se muestra el motivo que manda NexusBack en `errors` (por ejemplo "El tipo de archivo no está permitido."); `NEX-DOC-002`, el mismo mensaje de falta de acceso que el listado; un 403 sin código (empresa inactiva), "No tenés permiso para subir documentos en esta compañía."; `NEX-DOC-003` y otros errores con código, el mensaje del backend; un error sin código, "No se pudo cargar el documento. Intentá nuevamente."; un fallo de conexión, el mensaje de conexión habitual. Si Android no puede leer el archivo elegido: "No se pudo leer el archivo. Intentá nuevamente.".
+- El archivo se lee en memoria fuera del hilo principal y se envía con su nombre y su tipo MIME reales. No se guarda ninguna copia local.
+- Diferencias con la web (`src/pages/documents/DocumentsPage.vue`): pantalla en lugar de diálogo; botón flotante en lugar del botón del encabezado; ante `NEX-DOC-001` se muestra el motivo del backend en lugar del genérico "Los datos enviados no son válidos.".
 
 ## Decisión de Orbit: comportamientos y estados
 
@@ -34,6 +50,9 @@ Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa 
 - El usuario puede consultar los archivos de su empresa activa.
 - El listado respeta las autorizaciones de NexusBack; no se muestran archivos de empresas no autorizadas.
 - Es posible descargar un archivo mediante el flujo autorizado, y el usuario recibe información del resultado.
+- Se pueden elegir documentos del dispositivo con el selector nativo y cargarlos a la empresa activa mediante NexusBack, respetando los tipos y el tamaño máximo del backend.
+- Se muestra el estado durante la carga y su resultado; los documentos cargados aparecen en el listado.
+- Los errores de carga se presentan de forma clara.
 - Se manejan los errores de conectividad, las respuestas de error del backend y los listados vacíos.
 - Al cambiar de empresa se actualiza el contenido.
 
@@ -41,14 +60,18 @@ Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa 
 
 - Emulador: listado de una empresa con archivos, empresa sin archivos, descarga de un PDF y apertura del archivo descargado para comprobar su integridad, cambio de empresa, error de conexión en el listado con reintento exitoso, y error al preparar la descarga con el backend detenido.
 - Tests unitarios: `CloudViewModelTest` (listado con contenido, listado vacío, acceso no autorizado, cambio de empresa, descarga exitosa y fallo de red al descargar).
+- Carga (#21), en el emulador contra NexusBack local, en "Segunda empresa": mensaje sin archivo elegido, rechazo de un PDF de 7 MB al elegirlo, subida de un PDF de 745 B con nombre, aviso "Documento cargado correctamente." al volver, aparición en el listado con tamaño y fecha, y descarga y apertura del archivo subido.
+- Tests unitarios de la carga: `CloudUploadViewModelTest` (datos enviados, nombre vacío, sin archivo, archivo de más de 6 MiB, nombre de más de 255 caracteres, `NEX-DOC-001` con motivo, 403 y fallo de conexión con reintento).
 
 ## Excluidos
 
-- Subida, edición y borrado de archivos.
+- Edición y borrado de archivos.
+- Captura directa con la cámara, prevista como ampliación opcional del #21.
+- Barra de progreso con porcentaje de la carga: se muestra un indicador sin porcentaje, como el "Subiendo..." de la web.
 - Categorías, búsqueda y filtros del listado, previstos en otra issue.
 - Visores de contenido y lectura de hojas de archivos XLSX.
 - Copia local del Cloud y almacenamiento propio.
 
 ## Permisos de Android
 
-`WRITE_EXTERNAL_STORAGE` declarado con `maxSdkVersion="28"`: `DownloadManager` lo exige para escribir en la carpeta Descargas en Android 8 y 9. Desde Android 10 no se requiere ningún permiso, y Orbit no lo solicita.
+`WRITE_EXTERNAL_STORAGE` declarado con `maxSdkVersion="28"`: `DownloadManager` lo exige para escribir en la carpeta Descargas en Android 8 y 9. Desde Android 10 no se requiere ningún permiso, y Orbit no lo solicita. La carga no necesita permisos: el selector de documentos le da a Orbit acceso solo al archivo elegido.
