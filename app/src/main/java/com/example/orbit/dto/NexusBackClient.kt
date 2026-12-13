@@ -24,6 +24,8 @@ object NexusBackClient {
             .addInterceptor(AuthInterceptor(tokenProvider))
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
+            // Margen para subir archivos de varios MB con conexiones lentas
+            .writeTimeout(60, TimeUnit.SECONDS)
             .build()
 
         val contentType = "application/json".toMediaType()

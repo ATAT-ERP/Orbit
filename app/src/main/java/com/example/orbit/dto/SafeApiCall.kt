@@ -21,7 +21,8 @@ suspend fun <T> safeApiCall(call: suspend () -> Response<T>): NetworkResult<T> {
             NetworkResult.Error(
                 code = errorDto?.code ?: "UNKNOWN_ERROR",
                 message = errorDto?.message ?: "Error inesperado",
-                httpCode = response.code()
+                httpCode = response.code(),
+                errors = errorDto?.errors
             )
         }
     } catch (e: Exception) {

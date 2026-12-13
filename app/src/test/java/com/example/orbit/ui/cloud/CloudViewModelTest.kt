@@ -15,6 +15,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -166,5 +168,11 @@ class CloudViewModelTest {
             descargas += fileId
             return respuestaDescarga()
         }
+
+        override suspend fun uploadFile(
+            companyId: RequestBody,
+            file: MultipartBody.Part,
+            name: RequestBody?
+        ): Response<CloudFileDto> = error("La lista no sube archivos")
     }
 }

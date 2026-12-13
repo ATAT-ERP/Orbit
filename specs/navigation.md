@@ -11,7 +11,7 @@ Proveer la navegación principal de Orbit: el destino inicial según el estado d
 3. Al loguearse correctamente se navega a la selección de empresa y se elimina Login del historial. Al elegir empresa se navega a Home y se elimina la selección del historial.
 4. Las secciones (Home, Archivos, Comprobantes, Asientos contables, Reportes contables y Mi perfil) muestran una barra superior con el título de la pantalla y el botón de menú. El menú lateral también se abre deslizando desde el borde izquierdo, y se cierra con su botón de cerrar, tocando fuera de él, deslizándolo o con Atrás.
 5. Al abrir una sección desde el menú o desde los accesos de Home, Home queda debajo en el historial: el botón Atrás vuelve a Home. Elegir la sección en la que ya se está no la abre de nuevo.
-6. El detalle de un comprobante o de un asiento muestra la barra con el botón Volver en lugar del menú, y el menú no se puede deslizar. Atrás vuelve a la lista.
+6. El detalle de un comprobante o de un asiento y la pantalla "Subir documento" muestran la barra con el botón Volver en lugar del menú, y el menú no se puede deslizar. Atrás vuelve a la lista.
 7. Cambiar de empresa vuelve a la selección de empresa y saca Home del historial.
 8. Al cerrar sesión, se navega a Login y se limpia todo el historial de navegación (no se puede volver a una pantalla protegida con el botón Atrás).
 
