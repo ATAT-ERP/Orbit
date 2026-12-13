@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.orbit.dto.JournalLineDto
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.FieldRows
 import com.example.orbit.ui.common.PanelCard
@@ -129,7 +128,7 @@ private fun DetailContent(state: JournalEntryDetailUiState.Content) {
                 )
             }
         } else {
-            items(entry.lines, key = { it.id }) { line -> LineCard(line) }
+            items(entry.lines, key = { it.id }) { line -> JournalLineCard(line) }
         }
 
         item {
@@ -142,37 +141,6 @@ private fun DetailContent(state: JournalEntryDetailUiState.Content) {
             }
         }
     }
-}
-
-// Movimiento del asiento: cuenta, concepto e importes en Debe y Haber
-@Composable
-private fun LineCard(line: JournalLineDto) {
-    PanelCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "${line.accountCode} ${line.accountName}",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = line.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            FieldRows(
-                "Debe" to lineAmount(line.debit),
-                "Haber" to lineAmount(line.credit)
-            )
-        }
-    }
-}
-
-// Como en la web, el lado sin importe se muestra con un guion
-private fun lineAmount(value: String): String {
-    return if (value.toBigDecimal().signum() == 0) "—" else formatAmount(value)
 }
 
 private val dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")

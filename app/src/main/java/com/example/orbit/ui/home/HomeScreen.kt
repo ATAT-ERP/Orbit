@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Description
@@ -52,7 +53,8 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onOpenCloud: () -> Unit,
     onOpenInvoices: () -> Unit,
-    onOpenJournalEntries: () -> Unit
+    onOpenJournalEntries: () -> Unit,
+    onOpenReports: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -104,6 +106,7 @@ fun HomeScreen(
             QuickAccess(label = "Archivos", icon = Icons.Outlined.Cloud, onClick = onOpenCloud)
             QuickAccess(label = "Comprobantes", icon = Icons.Outlined.Receipt, onClick = onOpenInvoices)
             QuickAccess(label = "Asientos contables", icon = Icons.Outlined.Description, onClick = onOpenJournalEntries)
+            QuickAccess(label = "Reportes contables", icon = Icons.Outlined.BarChart, onClick = onOpenReports)
         }
     }
 }
