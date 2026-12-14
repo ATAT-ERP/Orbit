@@ -7,7 +7,7 @@ Alta (`POST`) verificada contra `main` 6757a49 (29/11/2026): `FileViewSet.create
 ## GET /api/cloud/files/
 
 - **Auth:** `Authorization: Bearer <access_token>` (requerido).
-- **Query:** `company_id` (uuid, requerido). El backend exige membresía del usuario en esa empresa. Admite además `q` y `category_id`, que Orbit no utiliza.
+- **Query:** `company_id` (uuid, requerido). El backend exige membresía del usuario en esa empresa. Admite además `q` (texto; busca sin distinguir mayúsculas en `name` y `original_name`) y `category_id`. Orbit envía `q` desde el campo de búsqueda (#22), sin espacios al principio ni al final y solo si no queda vacío; `category_id` no lo utiliza.
 - **Response 200:** arreglo JSON sin paginación, ordenado por `created_at` descendente.
   ```json
   [
@@ -68,7 +68,7 @@ Alta (`POST`) verificada contra `main` 6757a49 (29/11/2026): `FileViewSet.create
 
 ## Uso en Orbit
 
-- `dto/CloudService.kt`: `getFiles(companyId)`, `getDownloadUrl(fileId)` y `uploadFile(companyId, file, name)` (multipart; `name` nulo no se envía).
+- `dto/CloudService.kt`: `getFiles(companyId, query)` (`query` nulo no se envía), `getDownloadUrl(fileId)` y `uploadFile(companyId, file, name)` (multipart; `name` nulo no se envía).
 - `dto/CloudRepository.kt`: expone las tres operaciones como `NetworkResult` mediante `SafeApiCall`. `uploadFile` arma las partes con el nombre y el tipo MIME del archivo elegido.
 - `NetworkResult.Error.errors` conserva los motivos por campo de `NEX-DOC-001`.
 - `dto/NexusBackClient.kt`: el tiempo de envío es de 60 segundos para que una subida de varios MB no se corte con conexiones lentas.

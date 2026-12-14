@@ -6,8 +6,15 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface AccountingService {
+    // Filtros del historial: los null no se envían
     @GET("accounting/companies/{companyId}/journal-entries/")
-    suspend fun getJournalEntries(@Path("companyId") companyId: String): Response<List<JournalEntryDto>>
+    suspend fun getJournalEntries(
+        @Path("companyId") companyId: String,
+        @Query("status") status: String?,
+        @Query("source_type") sourceType: String?,
+        @Query("accounting_date_from") dateFrom: String?,
+        @Query("accounting_date_to") dateTo: String?
+    ): Response<List<JournalEntryDto>>
 
     @GET("accounting/companies/{companyId}/journal-entries/{entryId}/")
     suspend fun getJournalEntry(

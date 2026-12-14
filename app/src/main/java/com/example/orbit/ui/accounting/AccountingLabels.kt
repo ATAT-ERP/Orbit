@@ -14,6 +14,9 @@ object AccountingLabels {
         "IMPORT" to "Importación"
     )
 
+    // Opciones del filtro de origen de los asientos
+    val sourceValues: List<String> = sources.keys.toList()
+
     fun status(value: String): String = statuses[value] ?: value
 
     fun source(value: String): String = sources[value] ?: value

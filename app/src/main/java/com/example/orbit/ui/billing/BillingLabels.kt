@@ -8,11 +8,22 @@ object BillingLabels {
         "cancelled" to "Cancelada"
     )
 
+    private val invoiceTypes = mapOf(
+        1 to "Factura A",
+        6 to "Factura B",
+        11 to "Factura C"
+    )
+
     private val creditNoteTypes = mapOf(
         3 to "Nota de crédito A",
         8 to "Nota de crédito B",
         13 to "Nota de crédito C"
     )
+
+    // Opciones de los filtros de Comprobantes
+    val statusValues: List<String> = statuses.keys.toList()
+    val invoiceTypeValues: List<Int> = invoiceTypes.keys.toList()
+    val creditNoteTypeValues: List<Int> = creditNoteTypes.keys.toList()
 
     private val documentTypes = mapOf(
         80 to "CUIT",
@@ -50,6 +61,9 @@ object BillingLabels {
     fun status(value: String): String = statuses[value] ?: value
 
     fun creditNoteType(value: Int): String = creditNoteTypes[value] ?: value.toString()
+
+    // Tipo de factura o de nota de crédito según su código fiscal
+    fun voucherType(value: Int): String = invoiceTypes[value] ?: creditNoteType(value)
 
     fun documentType(value: Int): String = documentTypes[value] ?: value.toString()
 

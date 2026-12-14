@@ -1,13 +1,7 @@
 package com.example.orbit.ui.accounting
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,9 +13,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,10 +27,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.orbit.dto.JournalEntryDto
-import com.example.orbit.ui.common.ErrorMessage
+import com.example.orbit.ui.common.DateRangeFields
+import com.example.orbit.ui.common.FilterActions
+import com.example.orbit.ui.common.FiltersPanel
 import com.example.orbit.ui.common.IconBadge
+import com.example.orbit.ui.common.OptionSelector
 import com.example.orbit.ui.common.PanelCard
+import com.example.orbit.ui.common.errorItem
 import com.example.orbit.ui.common.formatDate
+import com.example.orbit.ui.common.stateMessageItem
+
+// Pestañas de estado, como en la web; los borradores no forman parte del historial
+private val statusTabs = listOf(
+    null to "Todos",
+    "POSTED" to "Publicados",
+    "REVERSED" to "Revertidos"
+)
 
 @Composable
 fun JournalEntriesScreen(
@@ -53,60 +59,90 @@ fun JournalEntriesScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        // Carga, vacío, error y lista se reemplazan con un fundido corto
-        AnimatedContent(
-            targetState = uiState,
-            modifier = Modifier.fillMaxSize(),
-            contentKey = { it::class },
-            transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(200)) },
-            label = "Asientos"
-        ) { state ->
-            when (state) {
-                is JournalEntriesUiState.Loading -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
+        TabRow(selectedTabIndex = statusTabs.indexOfFirst { it.first == uiState.status }) {
+            statusTabs.forEach { (status, label) ->
+                Tab(
+                    selected = status == uiState.status,
+                    onClick = { viewModel.selectStatus(status) },
+                    text = { Text(label) }
+                )
+            }
+        }
 
-                is JournalEntriesUiState.Empty -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // Filtros y resultados en la misma lista, así los filtros se desplazan junto con los asientos
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item(key = "filters") {
+                EntryFilters(
+                    state = uiState,
+                    onFiltersChange = viewModel::updateFilters,
+                    onSearch = viewModel::search,
+                    onClear = viewModel::clearFilters
+                )
+            }
+            when (val result = uiState.result) {
+                is JournalEntriesResult.Loading -> stateMessageItem("Cargando asientos...", showProgress = true)
+                is JournalEntriesResult.Empty -> stateMessageItem(emptyMessage(result.filtered, uiState.status))
+                is JournalEntriesResult.Error -> errorItem(result.message, viewModel::retry)
+                is JournalEntriesResult.Content -> {
+                    item(key = "count") {
+                        val count = result.entries.size
                         Text(
-                            text = "Todavía no hay asientos en esta compañía.",
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = "$count ${if (count == 1) "resultado" else "resultados"}",
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                }
-
-                is JournalEntriesUiState.Error -> {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        ErrorMessage(state.message)
-                        Button(
-                            onClick = { viewModel.retry() },
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text("Reintentar")
-                        }
-                    }
-                }
-
-                is JournalEntriesUiState.Content -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(state.entries, key = { it.id }) { entry ->
-                            EntryRow(entry) { onOpenDetail(entry.id) }
-                        }
+                    items(result.entries, key = { it.id }) { entry ->
+                        EntryRow(entry) { onOpenDetail(entry.id) }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun EntryFilters(
+    state: JournalEntriesUiState,
+    onFiltersChange: ((JournalEntryFilters) -> JournalEntryFilters) -> Unit,
+    onSearch: () -> Unit,
+    onClear: () -> Unit
+) {
+    val filters = state.filters
+
+    FiltersPanel(activeCount = filters.activeCount) {
+        OptionSelector(
+            label = "Origen",
+            options = AccountingLabels.sourceValues,
+            selected = filters.sourceType,
+            optionLabel = AccountingLabels::source,
+            onSelect = { source -> onFiltersChange { it.copy(sourceType = source) } },
+            onClear = { onFiltersChange { it.copy(sourceType = null) } }
+        )
+        DateRangeFields(
+            dateFrom = filters.dateFrom,
+            dateTo = filters.dateTo,
+            onDateFromChange = { date -> onFiltersChange { it.copy(dateFrom = date) } },
+            onDateToChange = { date -> onFiltersChange { it.copy(dateTo = date) } }
+        )
+        FilterActions(
+            onSearch = onSearch,
+            onClear = onClear,
+            enabled = state.result !is JournalEntriesResult.Loading
+        )
+    }
+}
+
+// Mensajes de la web: con filtros uno general, sin filtros según la pestaña
+private fun emptyMessage(filtered: Boolean, status: String?): String = when {
+    filtered -> "No se encontraron asientos con esos filtros."
+    status == "POSTED" -> "No hay asientos publicados en esta compañía."
+    status == "REVERSED" -> "No hay asientos revertidos en esta compañía."
+    else -> "Todavía no hay asientos en esta compañía."
 }
 
 // Asiento de la lista: número, fecha y descripción, con el estado a la derecha

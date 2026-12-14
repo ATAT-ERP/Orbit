@@ -6,7 +6,7 @@ Contrato verificado contra el código de NexusBack en `main` (`6757a49`, 29/11/2
 
 - **Auth:** `Authorization: Bearer <access_token>` (requerido).
 - **Ruta:** `company_id` (uuid). El backend exige membresía del usuario en esa empresa.
-- **Query (opcional):** `accounting_date_from`, `accounting_date_to`, `status` y `source_type`. Orbit no los utiliza.
+- **Query (opcional):** `accounting_date_from` y `accounting_date_to` (`AAAA-MM-DD`), `status` (`POSTED` o `REVERSED`) y `source_type` (`MANUAL`, `INVOICE`, `PAYMENT` o `IMPORT`). Un valor inválido responde `400`. La lista de asientos de Orbit los envía cuando están cargados (#22); el dashboard no envía ninguno.
 - **Response 200:** arreglo JSON sin paginación con el historial contable: excluye los borradores (`DRAFT`). Ordenado por `accounting_date` y `number` ascendentes.
   ```json
   [
@@ -132,12 +132,12 @@ Los tres reportes leen solo el historial contable (excluyen los borradores) y ac
 
 - `403`: el usuario no es miembro de la empresa. Respuesta estándar de DRF (`detail`), sin código `NEX-*`.
 - `404`: la empresa no existe; en el detalle, el asiento no está en su historial; en el Libro Mayor, la cuenta no es de la empresa. Respuesta estándar de DRF (`detail`), sin código `NEX-*`.
-- `400`: filtros de la query inválidos. Orbit solo envía las fechas de los reportes.
+- `400`: filtros de la query inválidos. Orbit envía las fechas de los reportes y los filtros de la lista de asientos.
 - `401`: sin Bearer o con Bearer inválido.
 
 ## Uso en Orbit
 
-- `dto/AccountingService.kt`: `getJournalEntries(companyId)`, `getJournalEntry(companyId, entryId)`, `getAccounts(companyId)`, `getDailyJournal(companyId, dateFrom, dateTo)`, `getGeneralLedger(companyId, accountId, dateFrom, dateTo)` y `getTrialBalance(companyId, dateFrom, dateTo)`. Las fechas son opcionales: si son `null` no se envían.
+- `dto/AccountingService.kt`: `getJournalEntries(companyId, status, sourceType, dateFrom, dateTo)`, `getJournalEntry(companyId, entryId)`, `getAccounts(companyId)`, `getDailyJournal(companyId, dateFrom, dateTo)`, `getGeneralLedger(companyId, accountId, dateFrom, dateTo)` y `getTrialBalance(companyId, dateFrom, dateTo)`. Los filtros y las fechas son opcionales: si son `null` no se envían.
 - `dto/AccountingRepository.kt`: expone todas las operaciones como `NetworkResult` mediante `SafeApiCall`.
 - `dto/JournalEntryDto.kt`: `JournalEntryDto` (listado: `id`, `number`, `accounting_date`, `description` y `status`), `JournalEntryDetailDto` (además `source_type`, `source_id`, `currency`, `created_at` y `lines`) y `JournalLineDto` (`id`, `account_code`, `account_name`, `description`, `debit` y `credit`). El resto de los campos llega en la respuesta pero Orbit no los usa.
 - `dto/AccountDto.kt`: `AccountDto` (`id`, `code` y `name`).
