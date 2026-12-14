@@ -200,7 +200,7 @@ class CloudUploadViewModelTest {
     ) : CloudService {
         val envios = mutableListOf<Envio>()
 
-        override suspend fun getFiles(companyId: String): Response<List<CloudFileDto>> =
+        override suspend fun getFiles(companyId: String, query: String?): Response<List<CloudFileDto>> =
             error("La subida no lista archivos")
 
         override suspend fun getDownloadUrl(fileId: String): Response<DownloadUrlDto> =

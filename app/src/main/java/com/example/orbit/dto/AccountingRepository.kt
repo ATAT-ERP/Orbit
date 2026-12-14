@@ -2,8 +2,17 @@ package com.example.orbit.dto
 
 class AccountingRepository(private val accountingService: AccountingService) {
 
-    suspend fun getJournalEntries(companyId: String): NetworkResult<List<JournalEntryDto>> {
-        return safeApiCall { accountingService.getJournalEntries(companyId) }
+    // Sin filtros devuelve todo el historial, como lo usa el dashboard
+    suspend fun getJournalEntries(
+        companyId: String,
+        status: String? = null,
+        sourceType: String? = null,
+        dateFrom: String? = null,
+        dateTo: String? = null
+    ): NetworkResult<List<JournalEntryDto>> {
+        return safeApiCall {
+            accountingService.getJournalEntries(companyId, status, sourceType, dateFrom, dateTo)
+        }
     }
 
     suspend fun getJournalEntry(companyId: String, entryId: Int): NetworkResult<JournalEntryDetailDto> {

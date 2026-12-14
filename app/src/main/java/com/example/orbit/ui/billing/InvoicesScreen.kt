@@ -1,13 +1,7 @@
 package com.example.orbit.ui.billing
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,9 +13,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Receipt
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -31,10 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.orbit.ui.common.ErrorMessage
+import com.example.orbit.ui.common.DateRangeFields
+import com.example.orbit.ui.common.FilterActions
+import com.example.orbit.ui.common.FiltersPanel
 import com.example.orbit.ui.common.IconBadge
+import com.example.orbit.ui.common.OptionSelector
 import com.example.orbit.ui.common.PanelCard
+import com.example.orbit.ui.common.errorItem
 import com.example.orbit.ui.common.formatAmount
+import com.example.orbit.ui.common.stateMessageItem
 
 @Composable
 fun InvoicesScreen(
@@ -51,60 +49,134 @@ fun InvoicesScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        // Carga, vacío, error y lista se reemplazan con un fundido corto
-        AnimatedContent(
-            targetState = uiState,
+        // Filtros y resultados en la misma lista, así los filtros se desplazan junto con los comprobantes
+        LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentKey = { it::class },
-            transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(200)) },
-            label = "Comprobantes"
-        ) { state ->
-            when (state) {
-                is InvoicesUiState.Loading -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
-
-                is InvoicesUiState.Empty -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "No se encontraron comprobantes.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                is InvoicesUiState.Error -> {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        ErrorMessage(state.message)
-                        Button(
-                            onClick = { viewModel.retry() },
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text("Reintentar")
-                        }
-                    }
-                }
-
-                is InvoicesUiState.Content -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(state.rows, key = { "${it.kind}-${it.id}" }) { row ->
-                            DocumentRow(row) { onOpenDetail(row.kind, row.id) }
-                        }
-                    }
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item(key = "filters") {
+                InvoiceFilters(
+                    state = uiState,
+                    onKindChange = viewModel::selectKind,
+                    onFiltersChange = viewModel::updateFilters,
+                    onSearch = viewModel::search,
+                    onClear = viewModel::clearFilters
+                )
+            }
+            when (val result = uiState.result) {
+                is InvoicesResult.Loading -> stateMessageItem("Cargando comprobantes...", showProgress = true)
+                is InvoicesResult.Empty -> stateMessageItem("No se encontraron comprobantes.")
+                is InvoicesResult.Error -> errorItem(result.message, viewModel::retry)
+                is InvoicesResult.Content -> items(result.rows, key = { "${it.kind}-${it.id}" }) { row ->
+                    DocumentRow(row) { onOpenDetail(row.kind, row.id) }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun InvoiceFilters(
+    state: InvoicesUiState,
+    onKindChange: (BillingDocumentKind?) -> Unit,
+    onFiltersChange: ((BillingFilters) -> BillingFilters) -> Unit,
+    onSearch: () -> Unit,
+    onClear: () -> Unit
+) {
+    val filters = state.filters
+    val isInvoice = filters.kind == BillingDocumentKind.INVOICE
+
+    FiltersPanel(activeCount = filters.activeCount) {
+        OptionSelector(
+            label = "Tipo de documento",
+            options = BillingDocumentKind.entries,
+            selected = filters.kind,
+            optionLabel = ::kindLabel,
+            onSelect = { onKindChange(it) },
+            onClear = { onKindChange(null) }
+        )
+        OutlinedTextField(
+            value = filters.receiver,
+            onValueChange = { text -> onFiltersChange { it.copy(receiver = text) } },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Receptor") },
+            placeholder = { Text("Nombre o documento") },
+            singleLine = true,
+            shape = RoundedCornerShape(8.dp)
+        )
+        OutlinedTextField(
+            value = filters.number,
+            onValueChange = { text -> onFiltersChange { it.copy(number = text) } },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Número") },
+            placeholder = { Text(if (isInvoice) "00001-00000015" else "Correlativo") },
+            isError = state.numberError != null,
+            supportingText = if (state.numberError != null) {
+                { Text(state.numberError) }
+            } else {
+                null
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(8.dp)
+        )
+        OptionSelector(
+            label = "Estado",
+            options = BillingLabels.statusValues,
+            selected = filters.status,
+            optionLabel = BillingLabels::status,
+            onSelect = { status -> onFiltersChange { it.copy(status = status) } },
+            onClear = { onFiltersChange { it.copy(status = null) } }
+        )
+        OptionSelector(
+            label = "Tipo de comprobante",
+            options = when (filters.kind) {
+                BillingDocumentKind.INVOICE -> BillingLabels.invoiceTypeValues
+                BillingDocumentKind.CREDIT_NOTE -> BillingLabels.creditNoteTypeValues
+                null -> BillingLabels.invoiceTypeValues + BillingLabels.creditNoteTypeValues
+            },
+            selected = filters.type,
+            optionLabel = BillingLabels::voucherType,
+            onSelect = { type -> onFiltersChange { it.copy(type = type) } },
+            onClear = { onFiltersChange { it.copy(type = null) } }
+        )
+        // El punto de venta solo filtra facturas, como en la web
+        if (isInvoice) {
+            OptionSelector(
+                label = "Punto de venta",
+                options = state.pointsOfSale,
+                selected = state.pointsOfSale.find { it.id == filters.pointOfSaleId },
+                optionLabel = { it.number },
+                onSelect = { point -> onFiltersChange { it.copy(pointOfSaleId = point.id) } },
+                onClear = { onFiltersChange { it.copy(pointOfSaleId = null) } }
+            )
+        }
+        DateRangeFields(
+            dateFrom = filters.dateFrom,
+            dateTo = filters.dateTo,
+            onDateFromChange = { date -> onFiltersChange { it.copy(dateFrom = date) } },
+            onDateToChange = { date -> onFiltersChange { it.copy(dateTo = date) } }
+        )
+        Text(
+            text = if (state.filtersChanged) {
+                "Seleccioná Buscar para aplicar los filtros."
+            } else {
+                "Los filtros de fecha usan la fecha de emisión."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FilterActions(
+            onSearch = onSearch,
+            onClear = onClear,
+            enabled = state.result !is InvoicesResult.Loading
+        )
+    }
+}
+
+private fun kindLabel(kind: BillingDocumentKind): String = when (kind) {
+    BillingDocumentKind.INVOICE -> "Facturas"
+    BillingDocumentKind.CREDIT_NOTE -> "Notas de crédito"
 }
 
 // Comprobante de la lista: tipo, número, fecha y receptor, con el total y el estado a la derecha

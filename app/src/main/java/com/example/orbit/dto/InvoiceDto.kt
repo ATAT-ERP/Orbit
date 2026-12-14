@@ -6,9 +6,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class InvoiceDto(
     val id: Int,
+    @SerialName("point_of_sale") val pointOfSale: Int,
     @SerialName("point_of_sale_number") val pointOfSaleNumber: String,
+    @SerialName("invoice_type") val invoiceType: Int,
     @SerialName("invoice_type_display") val invoiceTypeDisplay: String,
     val status: String,
+    val number: Int?,
     @SerialName("formatted_number") val formattedNumber: String?,
     @SerialName("issue_date") val issueDate: String?,
     @SerialName("concept_display") val conceptDisplay: String,

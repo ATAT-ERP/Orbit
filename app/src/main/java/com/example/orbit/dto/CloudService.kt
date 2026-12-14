@@ -11,8 +11,12 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface CloudService {
+    // q busca en el nombre y el nombre original; null no se envía
     @GET("cloud/files/")
-    suspend fun getFiles(@Query("company_id") companyId: String): Response<List<CloudFileDto>>
+    suspend fun getFiles(
+        @Query("company_id") companyId: String,
+        @Query("q") query: String?
+    ): Response<List<CloudFileDto>>
 
     @GET("cloud/files/{id}/download/")
     suspend fun getDownloadUrl(@Path("id") fileId: String): Response<DownloadUrlDto>

@@ -10,7 +10,7 @@ Contrato verificado contra el código de NexusBack en `main` (`6757a49`, 29/11/2
 
 ## GET /api/billing/companies/{company_id}/invoices/
 
-- **Query (opcional):** `status`, `invoice_type`, `point_of_sale`, `issue_date_from`, `issue_date_to`, `receiver` y `number`. Orbit no los utiliza.
+- **Query (opcional):** `status`, `invoice_type`, `point_of_sale`, `issue_date_from`, `issue_date_to`, `receiver` y `number`. Orbit no los envía: igual que PortalWeb, filtra en el dispositivo la lista completa de facturas y notas de crédito (#22), porque el listado de notas de crédito no acepta filtros.
 - **Response 200:** arreglo de facturas, ordenado por `created_at` e `id` descendentes. Cada factura:
   ```json
   {
@@ -142,7 +142,7 @@ Contrato verificado contra el código de NexusBack en `main` (`6757a49`, 29/11/2
 
 - `dto/BillingService.kt`: `getInvoices`, `getInvoice`, `getCreditNotes`, `getCreditNote`, `getCreditNoteItems` y `getPointsOfSale`.
 - `dto/BillingRepository.kt`: expone cada operación como `NetworkResult` mediante `SafeApiCall`.
-- `dto/InvoiceDto.kt` (`InvoiceDto`, `InvoiceItemDto`, `InvoiceTaxDto`), `dto/CreditNoteDto.kt` (`CreditNoteDto`, `CreditNoteInvoiceDto`, `CreditNoteItemDto`) y `dto/PointOfSaleDto.kt`: solo los campos que muestran el dashboard y la consulta de comprobantes.
+- `dto/InvoiceDto.kt` (`InvoiceDto`, `InvoiceItemDto`, `InvoiceTaxDto`), `dto/CreditNoteDto.kt` (`CreditNoteDto`, `CreditNoteInvoiceDto`, `CreditNoteItemDto`) y `dto/PointOfSaleDto.kt`: solo los campos que muestran el dashboard y la consulta de comprobantes, más los que usan los filtros: en la factura `point_of_sale`, `invoice_type` y `number` (#22).
 
 ## Pendiente de verificar
 
