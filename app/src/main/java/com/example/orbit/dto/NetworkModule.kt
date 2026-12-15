@@ -67,4 +67,12 @@ object NetworkModule {
     val billingRepository: BillingRepository by lazy {
         BillingRepository(billingService)
     }
+
+    private val deadlineService: DeadlineService by lazy {
+        retrofit.create(DeadlineService::class.java)
+    }
+
+    val deadlineRepository: DeadlineRepository by lazy {
+        DeadlineRepository(deadlineService)
+    }
 }

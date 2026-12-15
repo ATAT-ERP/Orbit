@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Description
@@ -143,6 +144,9 @@ fun AppDrawerContent(
             }
             DrawerItem("Reportes contables", Icons.Outlined.BarChart, currentRoute == Routes.REPORTS) {
                 onNavigate(Routes.REPORTS)
+            }
+            DrawerItem("Vencimientos", Icons.Outlined.CalendarMonth, currentRoute == Routes.DEADLINES) {
+                onNavigate(Routes.DEADLINES)
             }
 
             Spacer(modifier = Modifier.weight(1f))
