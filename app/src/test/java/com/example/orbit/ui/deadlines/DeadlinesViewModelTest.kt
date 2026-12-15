@@ -5,6 +5,7 @@ import com.example.orbit.dto.CompanyDto
 import com.example.orbit.dto.DeadlineDto
 import com.example.orbit.dto.DeadlineRepository
 import com.example.orbit.dto.DeadlineService
+import com.example.orbit.dto.DeadlineStatusDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -139,6 +140,21 @@ class DeadlinesViewModelTest {
     }
 
     @Test
+    fun `recargar despues de completar conserva los filtros`() {
+        val service = FakeDeadlineService(todos)
+        val viewModel = abrir(service)
+        viewModel.updateFilters {
+            it.copy(state = DeadlineState.DUE_SOON, dateFrom = LocalDate.of(2026, 12, 1))
+        }
+        viewModel.search()
+
+        viewModel.retry()
+
+        assertEquals(Consulta(dateFrom = "2026-12-01"), service.consultas.last())
+        assertEquals(listOf("2026-12-15" to listOf("a2")), viewModel.dias())
+    }
+
+    @Test
     fun `un rango invertido muestra el aviso de fechas`() {
         val cuerpo = """{"due_date_to":["La fecha final debe ser igual o posterior a la inicial."]}"""
             .toResponseBody("application/json".toMediaType())
@@ -197,6 +213,9 @@ class DeadlinesViewModelTest {
 
         override suspend fun getDeadline(deadlineId: String): Response<DeadlineDto> =
             error("La lista no consulta el detalle")
+
+        override suspend fun updateStatus(deadlineId: String, body: DeadlineStatusDto): Response<DeadlineDto> =
+            error("La lista no completa vencimientos")
     }
 }
 

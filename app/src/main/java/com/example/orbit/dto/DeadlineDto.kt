@@ -18,3 +18,7 @@ data class DeadlineDto(
     val overdue: Boolean,
     @SerialName("due_soon") val dueSoon: Boolean
 )
+
+// Cuerpo del PATCH para cambiar solo el estado
+@Serializable
+data class DeadlineStatusDto(val status: String)

@@ -1,7 +1,9 @@
 package com.example.orbit.dto
 
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -16,4 +18,10 @@ interface DeadlineService {
 
     @GET("deadlines/{id}/")
     suspend fun getDeadline(@Path("id") deadlineId: String): Response<DeadlineDto>
+
+    @PATCH("deadlines/{id}/")
+    suspend fun updateStatus(
+        @Path("id") deadlineId: String,
+        @Body body: DeadlineStatusDto
+    ): Response<DeadlineDto>
 }

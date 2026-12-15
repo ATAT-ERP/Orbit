@@ -76,6 +76,9 @@ private val drawerRoutes = setOf(
 // Marca que deja la pantalla de subida en Archivos al volver con un documento cargado
 private const val CLOUD_UPLOADED_KEY = "cloud_uploaded"
 
+// Marca que deja el detalle en Vencimientos al completar una tarea
+private const val DEADLINE_COMPLETED_KEY = "deadline_completed"
+
 // Título de la barra superior; null en las pantallas que no la muestran
 private fun screenTitle(route: String?): String? = when (route) {
     Routes.HOME -> "Panel de trabajo"
@@ -390,7 +393,7 @@ fun AppNavigation(
                     ReportsScreen(viewModel = reportsViewModel)
                 }
 
-                composable(Routes.DEADLINES) {
+                composable(Routes.DEADLINES) { backStackEntry ->
                     val deadlinesViewModel: DeadlinesViewModel = viewModel(
                         factory = object : ViewModelProvider.Factory {
                             @Suppress("UNCHECKED_CAST")
@@ -399,8 +402,12 @@ fun AppNavigation(
                             }
                         }
                     )
+                    val savedState = backStackEntry.savedStateHandle
+                    val completed by savedState.getStateFlow(DEADLINE_COMPLETED_KEY, false).collectAsState()
                     DeadlinesScreen(
                         viewModel = deadlinesViewModel,
+                        completed = completed,
+                        onCompletedHandled = { savedState[DEADLINE_COMPLETED_KEY] = false },
                         onOpenDetail = { id ->
                             // La lista queda en el historial: Atrás desde el detalle vuelve a la lista
                             navController.navigate("deadline_detail/$id")
@@ -424,7 +431,15 @@ fun AppNavigation(
                             }
                         }
                     )
-                    DeadlineDetailScreen(viewModel = deadlineDetailViewModel)
+                    DeadlineDetailScreen(
+                        viewModel = deadlineDetailViewModel,
+                        // La lista se recarga cuando se vuelve a ella
+                        onCompleted = {
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle
+                                ?.set(DEADLINE_COMPLETED_KEY, true)
+                        }
+                    )
                 }
             }
         }
