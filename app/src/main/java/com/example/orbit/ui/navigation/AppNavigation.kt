@@ -233,7 +233,8 @@ fun AppNavigation(
                             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                                 return HomeViewModel(
                                     NetworkModule.accountingRepository,
-                                    NetworkModule.billingRepository
+                                    NetworkModule.billingRepository,
+                                    NetworkModule.deadlineRepository
                                 ) as T
                             }
                         }

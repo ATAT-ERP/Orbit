@@ -33,6 +33,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -59,6 +60,12 @@ fun HomeScreen(
     onOpenDeadlines: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val deadlinesState by viewModel.deadlinesState.collectAsState()
+
+    // Cada vez que se muestra el inicio se actualizan los vencimientos
+    LaunchedEffect(Unit) {
+        viewModel.refreshDeadlines()
+    }
 
     Column(
         modifier = Modifier
@@ -102,6 +109,15 @@ fun HomeScreen(
                 is HomeUiState.Content -> DashboardContent(state)
             }
         }
+
+        HomeDeadlinesSection(
+            state = deadlinesState,
+            onRetry = viewModel::refreshDeadlines,
+            onOpenDeadlines = onOpenDeadlines
+        )
+
+        // Los movimientos van después de los vencimientos, que son lo más urgente
+        (uiState as? HomeUiState.Content)?.let { LatestEntries(it) }
 
         SectionTitle("Accesos rápidos")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -156,7 +172,15 @@ private fun DashboardContent(state: HomeUiState.Content) {
                 modifier = Modifier.weight(1f)
             )
         }
+    }
+}
 
+@Composable
+private fun LatestEntries(state: HomeUiState.Content) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         SectionTitle("Últimos movimientos")
         PanelCard(modifier = Modifier.fillMaxWidth()) {
             if (state.latestEntries.isEmpty()) {

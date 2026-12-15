@@ -5,6 +5,8 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -34,13 +38,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.orbit.R
 import com.example.orbit.dto.CompanyDto
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.IconBadge
 import com.example.orbit.ui.common.PanelCard
+import com.example.orbit.ui.theme.NavigationTextMuted
+import com.example.orbit.ui.theme.TextPrimary
 
 @Composable
 fun CompanySelectionScreen(
@@ -52,16 +61,24 @@ fun CompanySelectionScreen(
     val cardVisible = remember { MutableTransitionState(false).apply { targetState = true } }
     val cardOffset = with(LocalDensity.current) { 10.dp.roundToPx() }
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Franja oscura de fondo, con el color del menú lateral; la tarjeta queda encima
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .background(TextPrimary)
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp)
         ) {
+            BrandHeader()
+
+            Spacer(modifier = Modifier.height(28.dp))
+
             AnimatedVisibility(
                 visibleState = cardVisible,
                 enter = fadeIn(tween(200)) + slideInVertically(tween(200)) { cardOffset }
@@ -115,6 +132,12 @@ fun CompanySelectionScreen(
                             }
 
                             is CompanySelectionUiState.Content -> {
+                                val count = state.companies.size
+                                Text(
+                                    text = "$count ${if (count == 1) "empresa" else "empresas"}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     state.companies.forEach { company ->
                                         CompanyRow(company) {
@@ -132,9 +155,37 @@ fun CompanySelectionScreen(
     }
 }
 
-// Fila de una empresa: ícono, nombre y flecha
+// Logo y nombre de la app sobre la franja oscura
+@Composable
+private fun BrandHeader() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(
+            painter = painterResource(R.drawable.logo_atat),
+            contentDescription = null,
+            modifier = Modifier.size(48.dp)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+            Text(
+                text = "A.T.A.T. ERP",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+            Text(
+                text = "Gestión clara para tu empresa",
+                style = MaterialTheme.typography.bodyMedium,
+                color = NavigationTextMuted
+            )
+        }
+    }
+}
+
+// Fila de una empresa: nombre, razón social, tipo, ciudad y CUIT, con la flecha a la derecha
 @Composable
 private fun CompanyRow(company: CompanyDto, onClick: () -> Unit) {
+    val details = listOfNotNull(companyType(company.type), company.addressCity)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -146,12 +197,34 @@ private fun CompanyRow(company: CompanyDto, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         IconBadge(Icons.Outlined.Business)
-        Text(
-            text = company.name,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = company.name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+            if (!company.legalName.isNullOrBlank() && company.legalName != company.name) {
+                Text(
+                    text = company.legalName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (details.isNotEmpty()) {
+                Text(
+                    text = details.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (!company.taxId.isNullOrBlank()) {
+                Text(
+                    text = "CUIT ${formatCuit(company.taxId)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
@@ -159,3 +232,14 @@ private fun CompanyRow(company: CompanyDto, onClick: () -> Unit) {
         )
     }
 }
+
+// Mismos textos que la web para el tipo de empresa
+private fun companyType(type: String?): String? = when (type) {
+    "organization" -> "Organización"
+    "individual" -> "Autónomo / individual"
+    else -> null
+}
+
+// "30712345671" se muestra como "30-71234567-1"
+private fun formatCuit(value: String): String =
+    if (value.length == 11) "${value.take(2)}-${value.substring(2, 10)}-${value.last()}" else value

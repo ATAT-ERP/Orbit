@@ -7,7 +7,7 @@ Permitir que el usuario autenticado elija una empresa autorizada y activa como c
 ## Flujo principal
 
 1. Con una sesión utilizable, Orbit consulta las empresas activas a las que pertenece el usuario. Mientras espera, indica la carga y no permite continuar con una empresa sin validar.
-2. Si hay empresas, muestra sus nombres y permite seleccionar una. La selección queda visible como empresa activa.
+2. Si hay empresas, muestra cada una con su nombre y los datos que la identifican, y permite seleccionar una. La selección queda visible como empresa activa.
 3. Al entrar a una funcionalidad que requiere empresa, Orbit usa la empresa activa. Si aún no existe una selección válida, solicita elegir una antes de realizar la consulta.
 4. El usuario puede volver a la selección para cambiar la empresa activa (sin cerrar sesión); las consultas posteriores usan la nueva selección.
 
@@ -29,7 +29,7 @@ Permitir que el usuario autenticado elija una empresa autorizada y activa como c
 ## Confirmado en NexusBack
 
 - `GET /api/companies/` requiere Bearer, devuelve solo empresas con membresía del usuario y, sin filtros, únicamente las activas. Un Bearer ausente o inválido se rechaza con `NEX-USR-010`.
-- Cada resultado del listado incluye: `id`, `my_role`, `type`, `name`, `legal_name`, `tax_id`, `email`, `phone`, dirección completa, `is_active`, `created_at`, `updated_at`. Orbit, en esta primera versión, solo consume `id` y `name` para identificar y seleccionar; el resto queda disponible para cuando se necesite.
+- Cada resultado del listado incluye: `id`, `my_role`, `type`, `name`, `legal_name`, `tax_id`, `email`, `phone`, dirección completa, `is_active`, `created_at`, `updated_at`. Orbit consume `id` y `name` para identificar y seleccionar, y `legal_name`, `tax_id`, `type` y `address_city` para mostrar cada empresa en la selección; el resto queda disponible para cuando se necesite.
 - NexusBack es la fuente de verdad para empresas, membresías y permisos. Las rutas verificadas no ofrecen una operación para fijar una «empresa activa» global.
 
 Fuentes verificadas en NexusBack: `apps/company/api/views.py`, `apps/company/api/urls.py`, `apps/company/api/serializers.py`, `apps/company/models/company.py`.
@@ -39,6 +39,7 @@ Fuentes verificadas en NexusBack: `apps/company/api/views.py`, `apps/company/api
 - DTO y acceso a datos: `dto/CompanyDto.kt`, `dto/CompanyService.kt`, `dto/CompanyRepository.kt` (mismo patrón que `UserRepository`). El manejo de errores de red se comparte en `dto/SafeApiCall.kt`.
 - Estado compartido de la empresa activa: `dto/ActiveCompany.kt` (un único objeto observable, sin duplicarse en varios ViewModels).
 - Pantalla: `ui/company/CompanySelectionScreen.kt` + `ui/company/CompanySelectionViewModel.kt`, con estados de carga, contenido, vacío y error.
+- Presentación: una franja oscura arriba, con el color del menú lateral, el logo, "A.T.A.T. ERP" y "Gestión clara para tu empresa"; encima, la tarjeta "Elegí una empresa" con la cantidad de empresas. Cada empresa muestra nombre, razón social (si difiere del nombre), tipo y ciudad ("Organización" o "Autónomo / individual", como en la web) y CUIT con guiones. Los datos que no vienen se omiten.
 - Navegación: `Routes.COMPANY_SELECTION` en el flujo Login → Selección de empresa → Home. Desde Home, el botón "Cambiar de empresa" vuelve a la selección sin cerrar sesión.
 
 ## Criterios de aceptación
@@ -51,5 +52,6 @@ Fuentes verificadas en NexusBack: `apps/company/api/views.py`, `apps/company/api
 
 ## Pendiente de verificar y excluidos
 
+- Verificado en el emulador: la selección con la franja superior y los datos de cada empresa de prueba (razón social, tipo, ciudad y CUIT).
 - Persistir la empresa elegida entre aperturas queda fuera de esta primera versión.
 - Fuera de alcance: alta, edición, baja, búsqueda, filtros avanzados y administración de miembros de empresas (aunque el endpoint de alta ya existe en NexusBack y se usó solo para generar datos de prueba).
