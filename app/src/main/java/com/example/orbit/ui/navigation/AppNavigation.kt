@@ -50,6 +50,10 @@ import com.example.orbit.ui.cloud.CloudUploadViewModel
 import com.example.orbit.ui.cloud.CloudViewModel
 import com.example.orbit.ui.company.CompanySelectionScreen
 import com.example.orbit.ui.company.CompanySelectionViewModel
+import com.example.orbit.ui.deadlines.DeadlineDetailScreen
+import com.example.orbit.ui.deadlines.DeadlineDetailViewModel
+import com.example.orbit.ui.deadlines.DeadlinesScreen
+import com.example.orbit.ui.deadlines.DeadlinesViewModel
 import com.example.orbit.ui.home.HomeScreen
 import com.example.orbit.ui.home.HomeViewModel
 import com.example.orbit.ui.login.LoginScreen
@@ -65,6 +69,7 @@ private val drawerRoutes = setOf(
     Routes.INVOICES,
     Routes.JOURNAL_ENTRIES,
     Routes.REPORTS,
+    Routes.DEADLINES,
     Routes.PROFILE
 )
 
@@ -82,6 +87,8 @@ private fun screenTitle(route: String?): String? = when (route) {
     Routes.JOURNAL_ENTRIES -> "Asientos contables"
     Routes.JOURNAL_ENTRY_DETAIL -> "Detalle del asiento"
     Routes.REPORTS -> "Libros y balances"
+    Routes.DEADLINES -> "Vencimientos"
+    Routes.DEADLINE_DETAIL -> "Detalle del vencimiento"
     else -> null
 }
 
@@ -233,7 +240,8 @@ fun AppNavigation(
                         onOpenCloud = { openSection(Routes.CLOUD) },
                         onOpenInvoices = { openSection(Routes.INVOICES) },
                         onOpenJournalEntries = { openSection(Routes.JOURNAL_ENTRIES) },
-                        onOpenReports = { openSection(Routes.REPORTS) }
+                        onOpenReports = { openSection(Routes.REPORTS) },
+                        onOpenDeadlines = { openSection(Routes.DEADLINES) }
                     )
                 }
 
@@ -380,6 +388,43 @@ fun AppNavigation(
                         }
                     )
                     ReportsScreen(viewModel = reportsViewModel)
+                }
+
+                composable(Routes.DEADLINES) {
+                    val deadlinesViewModel: DeadlinesViewModel = viewModel(
+                        factory = object : ViewModelProvider.Factory {
+                            @Suppress("UNCHECKED_CAST")
+                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                                return DeadlinesViewModel(NetworkModule.deadlineRepository) as T
+                            }
+                        }
+                    )
+                    DeadlinesScreen(
+                        viewModel = deadlinesViewModel,
+                        onOpenDetail = { id ->
+                            // La lista queda en el historial: Atrás desde el detalle vuelve a la lista
+                            navController.navigate("deadline_detail/$id")
+                        }
+                    )
+                }
+
+                composable(
+                    route = Routes.DEADLINE_DETAIL,
+                    arguments = listOf(navArgument("id") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val deadlineId = requireNotNull(backStackEntry.arguments?.getString("id"))
+                    val deadlineDetailViewModel: DeadlineDetailViewModel = viewModel(
+                        factory = object : ViewModelProvider.Factory {
+                            @Suppress("UNCHECKED_CAST")
+                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                                return DeadlineDetailViewModel(
+                                    NetworkModule.deadlineRepository,
+                                    deadlineId
+                                ) as T
+                            }
+                        }
+                    )
+                    DeadlineDetailScreen(viewModel = deadlineDetailViewModel)
                 }
             }
         }

@@ -9,7 +9,7 @@ Proveer la navegación principal de Orbit: el destino inicial según el estado d
 1. Al abrir Orbit, mientras se restaura la sesión, se muestra un estado de carga simple y no se presenta ninguna pantalla de contenido.
 2. Si no hay sesión válida, la navegación arranca en Login. Si hay sesión pero no empresa activa, arranca en la selección de empresa ([`company.md`](company.md)); con ambas, en Home.
 3. Al loguearse correctamente se navega a la selección de empresa y se elimina Login del historial. Al elegir empresa se navega a Home y se elimina la selección del historial.
-4. Las secciones (Home, Archivos, Comprobantes, Asientos contables, Reportes contables y Mi perfil) muestran una barra superior con el título de la pantalla y el botón de menú. El menú lateral también se abre deslizando desde el borde izquierdo, y se cierra con su botón de cerrar, tocando fuera de él, deslizándolo o con Atrás.
+4. Las secciones (Home, Archivos, Comprobantes, Asientos contables, Reportes contables, Vencimientos y Mi perfil) muestran una barra superior con el título de la pantalla y el botón de menú. El menú lateral también se abre deslizando desde el borde izquierdo, y se cierra con su botón de cerrar, tocando fuera de él, deslizándolo o con Atrás.
 5. Al abrir una sección desde el menú o desde los accesos de Home, Home queda debajo en el historial: el botón Atrás vuelve a Home. Elegir la sección en la que ya se está no la abre de nuevo.
 6. El detalle de un comprobante o de un asiento y la pantalla "Subir documento" muestran la barra con el botón Volver en lugar del menú, y el menú no se puede deslizar. Atrás vuelve a la lista.
 7. Cambiar de empresa vuelve a la selección de empresa y saca Home del historial.
@@ -19,7 +19,7 @@ Proveer la navegación principal de Orbit: el destino inicial según el estado d
 
 - Adapta el menú lateral de PortalWeb (`src/components/layout/AppLayout.vue`) con sus colores: fondo oscuro, opciones no seleccionadas en blanco atenuado y la opción actual resaltada.
 - Arriba: el logo y el nombre de la app, y el botón de cerrar; debajo, la empresa activa, que al tocarla lleva a la selección de empresa.
-- En el medio, las secciones: Inicio, Archivos, Comprobantes, Asientos contables ([`accounting.md`](accounting.md)) y Reportes contables ([`reports.md`](reports.md)). Abajo: Mi perfil y Cerrar sesión.
+- En el medio, las secciones: Inicio, Archivos, Comprobantes, Asientos contables ([`accounting.md`](accounting.md)), Reportes contables ([`reports.md`](reports.md)) y Vencimientos ([`deadlines.md`](deadlines.md)). Abajo: Mi perfil y Cerrar sesión.
 - Solo incluye pantallas existentes. Se mantienen los nombres que Orbit ya usa ("Archivos" y "Mi perfil") en lugar de "Cloud" y "Mi cuenta" de la web.
 - Login y la selección de empresa no muestran barra ni menú.
 

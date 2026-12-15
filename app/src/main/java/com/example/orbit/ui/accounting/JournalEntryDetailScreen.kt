@@ -33,9 +33,7 @@ import com.example.orbit.ui.common.PanelCard
 import com.example.orbit.ui.common.SectionTitle
 import com.example.orbit.ui.common.formatAmount
 import com.example.orbit.ui.common.formatDate
-import java.time.OffsetDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import com.example.orbit.ui.common.formatDateTime
 
 @Composable
 fun JournalEntryDetailScreen(viewModel: JournalEntryDetailViewModel) {
@@ -141,13 +139,4 @@ private fun DetailContent(state: JournalEntryDetailUiState.Content) {
             }
         }
     }
-}
-
-private val dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
-
-// Fecha y hora de registro en la zona horaria del celular
-private fun formatDateTime(value: String): String {
-    return OffsetDateTime.parse(value)
-        .atZoneSameInstant(ZoneId.systemDefault())
-        .format(dateTimeFormatter)
 }

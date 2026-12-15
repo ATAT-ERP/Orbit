@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Receipt
@@ -54,7 +55,8 @@ fun HomeScreen(
     onOpenCloud: () -> Unit,
     onOpenInvoices: () -> Unit,
     onOpenJournalEntries: () -> Unit,
-    onOpenReports: () -> Unit
+    onOpenReports: () -> Unit,
+    onOpenDeadlines: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -107,6 +109,7 @@ fun HomeScreen(
             QuickAccess(label = "Comprobantes", icon = Icons.Outlined.Receipt, onClick = onOpenInvoices)
             QuickAccess(label = "Asientos contables", icon = Icons.Outlined.Description, onClick = onOpenJournalEntries)
             QuickAccess(label = "Reportes contables", icon = Icons.Outlined.BarChart, onClick = onOpenReports)
+            QuickAccess(label = "Vencimientos", icon = Icons.Outlined.CalendarMonth, onClick = onOpenDeadlines)
         }
     }
 }

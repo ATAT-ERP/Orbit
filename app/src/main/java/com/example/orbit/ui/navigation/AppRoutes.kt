@@ -12,4 +12,6 @@ object Routes {
     const val JOURNAL_ENTRIES = "journal_entries"
     const val JOURNAL_ENTRY_DETAIL = "journal_entry_detail/{id}"
     const val REPORTS = "reports"
+    const val DEADLINES = "deadlines"
+    const val DEADLINE_DETAIL = "deadline_detail/{id}"
 }
