@@ -34,6 +34,14 @@ Los vencimientos son tareas privadas: cada usuario ve solo las propias (`owner`)
 - **Ruta:** `id` (uuid).
 - **Response 200:** un vencimiento con la misma forma que el listado.
 
+## PATCH /api/deadlines/{id}/
+
+- **Ruta:** `id` (uuid). **Body:** `Content-Type: application/json`; Orbit envía solo `{"status": "completed"}` (#34).
+- **Response 200:** el vencimiento actualizado, con la misma forma que el listado; `overdue` y `due_soon` ya recalculados (`false` al quedar completado).
+- **403:** la compañía del vencimiento está inactiva. Respuesta estándar de DRF.
+- **404:** el vencimiento no existe, es de otro usuario o el usuario ya no es miembro de su compañía.
+- NexusBack no restringe la transición: también acepta volver a `pending` (reabrir), que Orbit no usa.
+
 ## Errores
 
 - `400`: filtros inválidos o rango invertido. Respuesta estándar de DRF por campo, sin código `NEX-*`; el rango invertido responde `{"due_date_to": ["La fecha final debe ser igual o posterior a la inicial."]}`.
@@ -42,10 +50,10 @@ Los vencimientos son tareas privadas: cada usuario ve solo las propias (`owner`)
 
 ## Uso en Orbit
 
-- `dto/DeadlineService.kt`: `getDeadlines(companyId, dateFrom, dateTo)` y `getDeadline(deadlineId)`. Orbit siempre envía `company_id` con la empresa activa; las fechas, solo si están cargadas. No envía `status`: el filtro de estado de Orbit separa los cuatro estados que se muestran sobre la lista completa devuelta.
-- `dto/DeadlineRepository.kt`: expone las dos operaciones como `NetworkResult` mediante `SafeApiCall`.
-- `dto/DeadlineDto.kt`: todos los campos de la respuesta salvo `owner`.
+- `dto/DeadlineService.kt`: `getDeadlines(companyId, dateFrom, dateTo)`, `getDeadline(deadlineId)` y `updateStatus(deadlineId, body)`. Orbit siempre envía `company_id` con la empresa activa; las fechas, solo si están cargadas. No envía `status`: el filtro de estado de Orbit separa los cuatro estados que se muestran sobre la lista completa devuelta.
+- `dto/DeadlineRepository.kt`: expone las consultas y `completeDeadline(deadlineId)` como `NetworkResult` mediante `SafeApiCall`.
+- `dto/DeadlineDto.kt`: todos los campos de la respuesta salvo `owner`, y `DeadlineStatusDto` para el body del `PATCH`.
 
 ## No consumido por Orbit
 
-La creación (`POST`), la edición (`PUT` y `PATCH`, incluido completar o reabrir) y la eliminación (`DELETE`) existen en el backend pero no se usan desde el móvil en esta etapa (#33). Completar vencimientos está previsto en el #34.
+La creación (`POST`), la edición completa (`PUT`), los cambios de otros campos y la reapertura con `PATCH`, y la eliminación (`DELETE`) existen en el backend pero no se usan desde el móvil.

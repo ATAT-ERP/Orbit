@@ -13,4 +13,8 @@ class DeadlineRepository(private val deadlineService: DeadlineService) {
     suspend fun getDeadline(deadlineId: String): NetworkResult<DeadlineDto> {
         return safeApiCall { deadlineService.getDeadline(deadlineId) }
     }
+
+    suspend fun completeDeadline(deadlineId: String): NetworkResult<DeadlineDto> {
+        return safeApiCall { deadlineService.updateStatus(deadlineId, DeadlineStatusDto("completed")) }
+    }
 }

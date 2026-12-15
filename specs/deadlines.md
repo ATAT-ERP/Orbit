@@ -2,7 +2,7 @@
 
 ## Objetivo y alcance
 
-Consultar desde Orbit los vencimientos y tareas de la empresa activa registrados en el módulo Deadlines de NexusBack, con su estado, filtros y el detalle de cada uno (#33). Es solo de consulta: no incluye crear, editar, eliminar ni completar vencimientos.
+Consultar desde Orbit los vencimientos y tareas de la empresa activa registrados en el módulo Deadlines de NexusBack, con su estado, filtros y el detalle de cada uno (#33). Desde el detalle se puede completar una tarea pendiente (#34). No incluye crear, editar, eliminar ni reabrir vencimientos.
 
 ## Flujo principal
 
@@ -12,6 +12,7 @@ Consultar desde Orbit los vencimientos y tareas de la empresa activa registrados
 4. Cada vencimiento muestra su nombre, el período si lo tiene y su estado.
 5. El panel "Filtros" se abre y se cierra al tocarlo. Buscar consulta con el estado y las fechas cargados; Limpiar filtros los borra y vuelve a consultar.
 6. Al tocar un vencimiento se abre su detalle. El botón Atrás vuelve a la lista.
+7. Si la tarea está pendiente, el detalle muestra "Completar vencimiento". Después de confirmar, la tarea pasa a "Completada", aparece el aviso "Tarea completada." y, al volver, la lista ya está actualizada.
 
 ## Decisión de Orbit: comportamientos y estados
 
@@ -26,7 +27,17 @@ Consultar desde Orbit los vencimientos y tareas de la empresa activa registrados
 - La lista observa la empresa activa: al cambiarla se borran los filtros y se vuelve a consultar.
 - El detalle se consulta al abrirlo y muestra nombre, estado, vencimiento, período ("—" si no tiene), compañía, fecha de registro y de última modificación, y las observaciones ("Sin observaciones." si no tiene). Errores, con reintento: 404, "No se encontró la tarea o ya no tenés acceso a ella."; otro error, "No se pudo cargar el vencimiento. Intentá nuevamente."; fallo de conexión, mensaje común.
 - Diferencias con la web: lista en lugar de calendario; sin selector de cliente; filtro con cuatro estados en lugar de dos; detalle en una pantalla en lugar del diálogo de edición; sin crear, editar, completar ni eliminar.
-- Solo se consumen endpoints `GET`.
+- Además de los `GET`, se usa un único `PATCH` para completar.
+
+## Completar un vencimiento (#34)
+
+- El botón "Completar vencimiento" aparece al final del detalle solo si el estado guardado es pendiente, también cuando la tarea está vencida o próxima a vencer. Una tarea completada no lo muestra.
+- Antes de enviar se pide confirmación: "¿Querés marcar "nombre" como completada?" con Cancelar y Completar. Cancelar no cambia nada.
+- Mientras se guarda, el botón muestra "Completando..." con un indicador y no se puede volver a tocar; el ViewModel tampoco envía un segundo pedido.
+- El estado no se cambia en la app hasta que NexusBack responde bien. Con la respuesta, el detalle muestra la tarea actualizada (estado y colores calculados por el backend) y el aviso "Tarea completada.", el texto de la web.
+- La lista se entera por la misma marca que usa Archivos después de una carga: al volver, se consulta de nuevo con los filtros que tenía, y se actualizan los contadores.
+- Errores, con los textos de la web y sin cambiar la tarea mostrada: 403, "No tenés permiso para modificar esta tarea o su compañía está inactiva."; 404, "No se encontró la tarea o ya no tenés acceso a ella."; otro error, "No se pudo actualizar el estado de la tarea."; fallo de conexión, mensaje común. El error aparece sobre el botón y se puede volver a intentar.
+- Diferencias con la web: se completa desde el detalle en lugar del panel del día y se pide confirmación, como indica el issue; la web completa directamente. No se ofrece reabrir.
 
 ## Dependencias
 
@@ -44,18 +55,21 @@ Componentes compartidos: filtros y estados de lista de `ui/common`; el estado y 
 - Se puede consultar el detalle de un vencimiento.
 - Se manejan la carga, los errores y la ausencia de resultados.
 - Al cambiar de empresa se actualiza la información.
+- Se puede completar una tarea pendiente con confirmación previa, sin envíos duplicados; el detalle y la lista reflejan el cambio y los errores no alteran la información mostrada (#34).
 
 ## Verificaciones realizadas
 
 - Tests unitarios: `DeadlinesViewModelTest` (consulta de la empresa activa y agrupación por día, contadores por estado, filtro de estado, envío de fechas, vacío con y sin filtros, limpiar filtros, rango invertido, fallo de conexión y cambio de empresa) y `DeadlineDetailViewModelTest` (detalle con la empresa activa, 404 y reintento tras un fallo de conexión).
+- Tests de completar (#34): `DeadlineDetailViewModelTest` (envío del estado y aviso, tarea ya completada sin envío, sin envíos duplicados mientras se guarda, rechazo 403 sin cambios y reintento tras un fallo de conexión) y `DeadlinesViewModelTest` (recarga con los mismos filtros).
+- Emulador (#34), con los datos de prueba: sin botón en una tarea completada, Cancelar sin cambios, completar una tarea vencida filtrada (aviso "Tarea completada.", estado y colores actualizados), y la lista al volver con el mismo filtro y los contadores actualizados.
 - El proyecto compila y pasan todos los tests unitarios (56).
 - Datos de prueba cargados en NexusBack local para el usuario de prueba: seis vencimientos con los cuatro estados en "Distribuidora Andina S.A." y uno en "Kiosco La Viyuya".
-- Pendiente: recorrer la sección en el emulador con esos datos.
+- Emulador, con esos datos: contadores, lista agrupada por día con los colores de cada estado, detalle con y sin período, filtro por estado y por rango de fechas, Limpiar filtros, cambio de empresa (una tarea en "Kiosco La Viyuya" y vacío en "Estudio Ríos y Asociados") y acceso desde el inicio.
 
 ## Excluidos
 
 - Crear, editar, eliminar y reabrir vencimientos.
-- Completar vencimientos (#34).
+- Reabrir vencimientos completados.
 - Resumen de vencimientos en Home (#35).
 - Calendario mensual y selector de cliente de la web.
 - Cierre de sesión automático ante `NEX-USR-010`, que PortalWeb hace en esta pantalla: Orbit todavía no lo implementa en ninguna pantalla.
