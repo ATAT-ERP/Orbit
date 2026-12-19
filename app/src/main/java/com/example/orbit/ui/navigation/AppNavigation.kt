@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -20,8 +21,12 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -34,6 +39,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.example.orbit.data.network.NetworkModule
 import com.example.orbit.data.session.ActiveCompany
+import com.example.orbit.reminders.ReminderConfig
+import com.example.orbit.reminders.ReminderScheduler
+import com.example.orbit.reminders.ReminderSettings
 import com.example.orbit.ui.accounting.ChartOfAccountsScreen
 import com.example.orbit.ui.accounting.ChartOfAccountsViewModel
 import com.example.orbit.ui.accounting.JournalEntriesScreen
@@ -57,6 +65,7 @@ import com.example.orbit.ui.deadlines.DeadlineDetailScreen
 import com.example.orbit.ui.deadlines.DeadlineDetailViewModel
 import com.example.orbit.ui.deadlines.DeadlinesScreen
 import com.example.orbit.ui.deadlines.DeadlinesViewModel
+import com.example.orbit.ui.deadlines.ReminderSettingsDialog
 import com.example.orbit.ui.home.HomeScreen
 import com.example.orbit.ui.home.HomeViewModel
 import com.example.orbit.ui.login.LoginScreen
@@ -119,8 +128,13 @@ fun AppNavigation(
     val activeCompany by ActiveCompany.current.collectAsState()
     val title = screenTitle(currentRoute)
     val isSection = currentRoute in drawerRoutes
+    val context = LocalContext.current.applicationContext
+    var showReminders by remember { mutableStateOf(false) }
 
     val logout: () -> Unit = {
+        // Los recordatorios son de este usuario: se apagan al salir
+        ReminderSettings(context).save(ReminderConfig())
+        ReminderScheduler.cancel(context)
         onLogout()
         navController.navigate(Routes.LOGIN) {
             popUpTo(0)
@@ -176,6 +190,13 @@ fun AppNavigation(
                             } else {
                                 IconButton(onClick = { navController.popBackStack() }) {
                                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Volver")
+                                }
+                            }
+                        },
+                        actions = {
+                            if (currentRoute == Routes.DEADLINES) {
+                                IconButton(onClick = { showReminders = true }) {
+                                    Icon(Icons.Outlined.Settings, contentDescription = "Recordatorios")
                                 }
                             }
                         },
@@ -376,5 +397,9 @@ fun AppNavigation(
                 }
             }
         }
+    }
+
+    if (showReminders) {
+        ReminderSettingsDialog(onDismiss = { showReminders = false })
     }
 }
