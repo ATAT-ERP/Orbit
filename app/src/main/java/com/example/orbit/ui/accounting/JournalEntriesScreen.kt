@@ -26,7 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.orbit.dto.JournalEntryDto
+import com.example.orbit.data.model.JournalEntryDto
 import com.example.orbit.ui.common.DateRangeFields
 import com.example.orbit.ui.common.FilterActions
 import com.example.orbit.ui.common.FiltersPanel
@@ -37,7 +37,7 @@ import com.example.orbit.ui.common.errorItem
 import com.example.orbit.ui.common.formatDate
 import com.example.orbit.ui.common.stateMessageItem
 
-// Pestañas de estado, como en la web; los borradores no forman parte del historial
+// Pestañas de estado; los borradores no forman parte del historial
 private val statusTabs = listOf(
     null to "Todos",
     "POSTED" to "Publicados",
@@ -137,7 +137,7 @@ private fun EntryFilters(
     }
 }
 
-// Mensajes de la web: con filtros uno general, sin filtros según la pestaña
+// Con filtros un mensaje general; sin filtros, uno según la pestaña
 private fun emptyMessage(filtered: Boolean, status: String?): String = when {
     filtered -> "No se encontraron asientos con esos filtros."
     status == "POSTED" -> "No hay asientos publicados en esta compañía."

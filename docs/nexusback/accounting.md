@@ -68,7 +68,7 @@ Contrato verificado contra el código de NexusBack en `main` (`6757a49`, 29/11/2
 
 - **Auth:** `Authorization: Bearer <access_token>` (requerido).
 - **Ruta:** `company_id` (uuid). El backend exige membresía del usuario en esa empresa.
-- **Query (opcional):** `account_type` e `is_active`. Orbit no los utiliza: recibe todas las cuentas del plan.
+- **Query (opcional):** `account_type` e `is_active`. Orbit no los utiliza: recibe todas las cuentas del plan y la búsqueda del plan de cuentas se hace en el celular.
 - **Response 200:** arreglo JSON sin paginación, ordenado por `code` como texto.
   ```json
   [
@@ -137,12 +137,12 @@ Los tres reportes leen solo el historial contable (excluyen los borradores) y ac
 
 ## Uso en Orbit
 
-- `dto/AccountingService.kt`: `getJournalEntries(companyId, status, sourceType, dateFrom, dateTo)`, `getJournalEntry(companyId, entryId)`, `getAccounts(companyId)`, `getDailyJournal(companyId, dateFrom, dateTo)`, `getGeneralLedger(companyId, accountId, dateFrom, dateTo)` y `getTrialBalance(companyId, dateFrom, dateTo)`. Los filtros y las fechas son opcionales: si son `null` no se envían.
-- `dto/AccountingRepository.kt`: expone todas las operaciones como `NetworkResult` mediante `SafeApiCall`.
-- `dto/JournalEntryDto.kt`: `JournalEntryDto` (listado: `id`, `number`, `accounting_date`, `description` y `status`), `JournalEntryDetailDto` (además `source_type`, `source_id`, `currency`, `created_at` y `lines`) y `JournalLineDto` (`id`, `account_code`, `account_name`, `description`, `debit` y `credit`). El resto de los campos llega en la respuesta pero Orbit no los usa.
-- `dto/AccountDto.kt`: `AccountDto` (`id`, `code` y `name`).
-- `dto/AccountingReportDto.kt`: `GeneralLedgerRowDto` y `TrialBalanceRowDto`, con todos los campos de cada fila. El Libro Diario reutiliza `JournalEntryDetailDto`.
-- Consumidores: el dashboard ([`specs/dashboard.md`](../../specs/dashboard.md)), la consulta de asientos ([`specs/accounting.md`](../../specs/accounting.md)) y los reportes contables ([`specs/reports.md`](../../specs/reports.md)).
+- `data/network/AccountingService.kt`: `getJournalEntries(companyId, status, sourceType, dateFrom, dateTo)`, `getJournalEntry(companyId, entryId)`, `getAccounts(companyId)`, `getDailyJournal(companyId, dateFrom, dateTo)`, `getGeneralLedger(companyId, accountId, dateFrom, dateTo)` y `getTrialBalance(companyId, dateFrom, dateTo)`. Los filtros y las fechas son opcionales: si son `null` no se envían.
+- `data/repository/AccountingRepository.kt`: expone todas las operaciones como `NetworkResult` mediante `SafeApiCall`.
+- `data/model/JournalEntryDto.kt`: `JournalEntryDto` (listado: `id`, `number`, `accounting_date`, `description` y `status`), `JournalEntryDetailDto` (además `source_type`, `source_id`, `currency`, `created_at` y `lines`) y `JournalLineDto` (`id`, `account_code`, `account_name`, `description`, `debit` y `credit`). El resto de los campos llega en la respuesta pero Orbit no los usa.
+- `data/model/AccountDto.kt`: `AccountDto` (`id`, `code`, `name`, `account_type` e `is_active`). La respuesta no tiene cuenta padre: el plan de cuentas agrupa por `account_type`. `company`, `created_at` y `updated_at` llegan pero Orbit no los usa.
+- `data/model/AccountingReportDto.kt`: `GeneralLedgerRowDto` y `TrialBalanceRowDto`, con todos los campos de cada fila. El Libro Diario reutiliza `JournalEntryDetailDto`.
+- Consumidores: el dashboard ([`specs/dashboard.md`](../../specs/dashboard.md)), la consulta de asientos ([`specs/accounting.md`](../../specs/accounting.md)), los reportes contables ([`specs/reports.md`](../../specs/reports.md)) y el plan de cuentas ([`specs/chart-of-accounts.md`](../../specs/chart-of-accounts.md)).
 
 ## No consumido por Orbit
 

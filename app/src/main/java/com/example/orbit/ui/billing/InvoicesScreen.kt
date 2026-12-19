@@ -140,7 +140,7 @@ private fun InvoiceFilters(
             onSelect = { type -> onFiltersChange { it.copy(type = type) } },
             onClear = { onFiltersChange { it.copy(type = null) } }
         )
-        // El punto de venta solo filtra facturas, como en la web
+        // El punto de venta solo filtra facturas
         if (isInvoice) {
             OptionSelector(
                 label = "Punto de venta",

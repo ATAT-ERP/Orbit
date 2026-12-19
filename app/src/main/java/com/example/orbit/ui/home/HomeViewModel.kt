@@ -2,14 +2,14 @@ package com.example.orbit.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.orbit.dto.AccountingRepository
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.BillingRepository
-import com.example.orbit.dto.CompanyDto
-import com.example.orbit.dto.DeadlineDto
-import com.example.orbit.dto.DeadlineRepository
-import com.example.orbit.dto.JournalEntryDto
-import com.example.orbit.dto.NetworkResult
+import com.example.orbit.data.model.CompanyDto
+import com.example.orbit.data.model.DeadlineDto
+import com.example.orbit.data.model.JournalEntryDto
+import com.example.orbit.data.network.NetworkResult
+import com.example.orbit.data.repository.AccountingRepository
+import com.example.orbit.data.repository.BillingRepository
+import com.example.orbit.data.repository.DeadlineRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

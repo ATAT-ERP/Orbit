@@ -2,10 +2,10 @@ package com.example.orbit.ui.accounting
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.orbit.dto.AccountingRepository
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.JournalEntryDetailDto
-import com.example.orbit.dto.NetworkResult
+import com.example.orbit.data.model.JournalEntryDetailDto
+import com.example.orbit.data.network.NetworkResult
+import com.example.orbit.data.repository.AccountingRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,7 +43,7 @@ class JournalEntryDetailViewModel(
         viewModelScope.launch {
             _uiState.value = when (val result = accountingRepository.getJournalEntry(companyId, entryId)) {
                 is NetworkResult.Success -> {
-                    // Totales solo para mostrar, como en la web; no se valida ni se calcula nada contable
+                    // Totales solo para mostrar; no se valida ni se calcula nada contable
                     val lines = result.data.lines
                     JournalEntryDetailUiState.Content(
                         entry = result.data,

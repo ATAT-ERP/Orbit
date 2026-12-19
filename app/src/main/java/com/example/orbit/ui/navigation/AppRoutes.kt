@@ -1,4 +1,4 @@
-﻿package com.example.orbit.ui.navigation
+package com.example.orbit.ui.navigation
 
 object Routes {
     const val LOGIN = "login"
@@ -11,6 +11,7 @@ object Routes {
     const val INVOICE_DETAIL = "invoice_detail/{kind}/{id}"
     const val JOURNAL_ENTRIES = "journal_entries"
     const val JOURNAL_ENTRY_DETAIL = "journal_entry_detail/{id}"
+    const val CHART_OF_ACCOUNTS = "chart_of_accounts"
     const val REPORTS = "reports"
     const val DEADLINES = "deadlines"
     const val DEADLINE_DETAIL = "deadline_detail/{id}"

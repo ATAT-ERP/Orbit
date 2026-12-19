@@ -2,9 +2,9 @@ package com.example.orbit.ui.cloud
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.CloudRepository
-import com.example.orbit.dto.NetworkResult
+import com.example.orbit.data.network.NetworkResult
+import com.example.orbit.data.repository.CloudRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -39,7 +39,7 @@ Consultar desde Orbit los libros y balances de la empresa activa que calcula el 
 ## Dependencias
 
 Contrato consumido: [`docs/nexusback/accounting.md`](../docs/nexusback/accounting.md) (plan de cuentas y reportes).
-Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
+Empresa activa: `data/session/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
 Acceso desde el menú lateral ([`navigation.md`](navigation.md)) y desde Home ([`dashboard.md`](dashboard.md)).
 
 ## Criterios de aceptación

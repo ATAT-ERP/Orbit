@@ -2,13 +2,13 @@ package com.example.orbit.ui.accounting
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.orbit.dto.AccountDto
-import com.example.orbit.dto.AccountingRepository
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.GeneralLedgerRowDto
-import com.example.orbit.dto.JournalEntryDetailDto
-import com.example.orbit.dto.NetworkResult
-import com.example.orbit.dto.TrialBalanceRowDto
+import com.example.orbit.data.model.AccountDto
+import com.example.orbit.data.model.GeneralLedgerRowDto
+import com.example.orbit.data.model.JournalEntryDetailDto
+import com.example.orbit.data.model.TrialBalanceRowDto
+import com.example.orbit.data.network.NetworkResult
+import com.example.orbit.data.repository.AccountingRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -185,7 +185,6 @@ class ReportsViewModel(private val accountingRepository: AccountingRepository) :
         }
     }
 
-    // Errores con los mismos textos de la web
     private fun <T> NetworkResult<T>.toResult(content: (T) -> ReportResult): ReportResult {
         return when (this) {
             is NetworkResult.Success -> content(data)
@@ -206,16 +205,5 @@ class ReportsViewModel(private val accountingRepository: AccountingRepository) :
 
         // Totales del período solo para mostrar; los saldos los calcula NexusBack
         fun sum(amounts: List<String>): String = amounts.sumOf { it.toBigDecimal() }.toPlainString()
-
-        // Orden por código con sus partes numéricas: 1.2 antes que 1.10, como en la web
-        val accountCodeOrder = Comparator<AccountDto> { first, second ->
-            val a = first.code.split(".")
-            val b = second.code.split(".")
-            a.zip(b).map { (x, y) ->
-                val nx = x.toIntOrNull()
-                val ny = y.toIntOrNull()
-                if (nx != null && ny != null) nx.compareTo(ny) else x.compareTo(y)
-            }.firstOrNull { it != 0 } ?: a.size.compareTo(b.size)
-        }
     }
 }

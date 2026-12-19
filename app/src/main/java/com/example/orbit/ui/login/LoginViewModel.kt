@@ -2,8 +2,8 @@ package com.example.orbit.ui.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.orbit.auth.AuthRepository
-import com.example.orbit.dto.NetworkResult
+import com.example.orbit.data.network.NetworkResult
+import com.example.orbit.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

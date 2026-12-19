@@ -2,12 +2,12 @@ package com.example.orbit.ui.billing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.BillingRepository
-import com.example.orbit.dto.CreditNoteDto
-import com.example.orbit.dto.InvoiceDto
-import com.example.orbit.dto.NetworkResult
-import com.example.orbit.dto.PointOfSaleDto
+import com.example.orbit.data.model.CreditNoteDto
+import com.example.orbit.data.model.InvoiceDto
+import com.example.orbit.data.model.PointOfSaleDto
+import com.example.orbit.data.network.NetworkResult
+import com.example.orbit.data.repository.BillingRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -4,7 +4,7 @@
 
 Orbit es el cliente Android liviano del ERP A.T.A.T. Presenta datos, recoge acciones del usuario, gestiona el estado de cada pantalla y se comunica con los servicios existentes. NexusBack conserva la lógica de negocio, las autorizaciones, las reglas de integridad y la persistencia. Supabase Auth es el proveedor de autenticación; Orbit utilizará la sesión y el JWT para llamar a los endpoints protegidos de NexusBack. El backend debe verificar el token y decidir los permisos: la interfaz no es una barrera de seguridad.
 
-La arquitectura acordada para las funcionalidades nuevas es **MVVM + Repository**. El repositorio contiene por ahora solo una pantalla inicial en Compose, ubicada en `ui/home` y abierta desde `MainActivity`. Las capas de datos, los ViewModels, StateFlow, la autenticación y la inyección de dependencias descritos aquí son criterios de implementación, no componentes ya presentes. No se introduce inicialmente Clean Architecture estricta, una capa de casos de uso independientes ni modelos de dominio duplicados.
+La arquitectura acordada para las funcionalidades nuevas es **MVVM + Repository**. El código está organizado así: `ui/` tiene una carpeta por sección (pantallas y ViewModels), `ui/navigation` el grafo y el menú lateral, y `ui/common` los componentes compartidos; `data/model`, `data/network` y `data/repository` siguen las capas de abajo, y `data/session` guarda el estado compartido de la sesión (cliente de Supabase y empresa activa). `MainActivity` decide la pantalla inicial según la sesión. No se introduce inicialmente Clean Architecture estricta, una capa de casos de uso independientes ni modelos de dominio duplicados.
 
 ## Flujo y responsabilidades
 
@@ -29,7 +29,7 @@ Orbit puede validar entradas para dar respuesta inmediata, controlar navegación
 
 ## Dependencias y reutilización
 
-Cuando se incorporen clientes y repositorios, ensamblarlos mediante un contenedor manual pequeño, creado en un punto de entrada de la aplicación y compartido con los ViewModels que lo necesiten. El contenedor proveerá instancias y configuración; no debe contener operaciones de negocio. Pasar dependencias explícitamente para que puedan sustituirse en pruebas. Añadir un framework de inyección solo si una necesidad real justifica su costo.
+Los clientes y repositorios se ensamblan en un contenedor manual pequeño, `data/network/NetworkModule.kt`, y cada ViewModel los recibe por constructor desde `ui/navigation/AppNavigation.kt`. El contenedor proveerá instancias y configuración; no debe contener operaciones de negocio. Pasar dependencias explícitamente para que puedan sustituirse en pruebas. Añadir un framework de inyección solo si una necesidad real justifica su costo.
 
 Reutilizar un componente Compose cuando se repita una interacción o presentación reconocible; mantener los detalles exclusivos de una pantalla junto a ella. Reutilizar un repositorio por recurso o responsabilidad compartida, no crear uno por cada pantalla ni uno global que concentre toda la app. Usar DTO directos mientras el contrato sirva a la UI; introducir un modelo adicional o mapper solo ante una diferencia real entre el contrato y una necesidad estable de presentación. Preferir herramientas oficiales de Kotlin y Android y clases pequeñas con una responsabilidad clara; evitar interfaces, helpers y abstracciones preventivas.
 

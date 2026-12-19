@@ -16,7 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.orbit.dto.AccountDto
+import com.example.orbit.data.model.AccountDto
 import com.example.orbit.ui.common.DateRangeFields
 import com.example.orbit.ui.common.FilterActions
 import com.example.orbit.ui.common.OptionSelector

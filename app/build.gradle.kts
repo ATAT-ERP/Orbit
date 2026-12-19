@@ -29,6 +29,8 @@ android {
             useSupportLibrary = true
         }
 
+        // URL de NexusBack; si local.properties no la define, usa el backend local visto desde el emulador
+        buildConfigField("String", "NEXUSBACK_URL", "\"${localProperties.getProperty("NEXUSBACK_URL", "http://10.0.2.2:8000/api/")}\"")
         buildConfigField("String", "SUPABASE_URL", "\"${localProperties.getProperty("SUPABASE_URL", "")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperties.getProperty("SUPABASE_ANON_KEY", "")}\"")
     }

@@ -13,9 +13,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
-import com.example.orbit.auth.SupabaseClient
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.NetworkModule
+import com.example.orbit.data.network.NetworkModule
+import com.example.orbit.data.session.ActiveCompany
+import com.example.orbit.data.session.SupabaseClient
 import com.example.orbit.ui.navigation.AppNavigation
 import com.example.orbit.ui.navigation.Routes
 import com.example.orbit.ui.theme.OrbitTheme
@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
 
                 if (sessionStatus is SessionStatus.LoadingFromStorage) {
-                    // Cumple la regla: "Evitar mostrar brevemente la pantalla de login"
+                    // Mientras se lee la sesión guardada no se muestra el login
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }

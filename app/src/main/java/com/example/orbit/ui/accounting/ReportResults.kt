@@ -27,8 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.orbit.dto.GeneralLedgerRowDto
-import com.example.orbit.dto.TrialBalanceRowDto
+import com.example.orbit.data.model.GeneralLedgerRowDto
+import com.example.orbit.data.model.TrialBalanceRowDto
 import com.example.orbit.ui.common.FieldRows
 import com.example.orbit.ui.common.PanelCard
 import com.example.orbit.ui.common.SectionTitle

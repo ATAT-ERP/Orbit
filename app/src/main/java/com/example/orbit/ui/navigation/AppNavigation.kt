@@ -1,4 +1,4 @@
-﻿package com.example.orbit.ui.navigation
+package com.example.orbit.ui.navigation
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -23,16 +23,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.NetworkModule
+import com.example.orbit.data.network.NetworkModule
+import com.example.orbit.data.session.ActiveCompany
+import com.example.orbit.ui.accounting.ChartOfAccountsScreen
+import com.example.orbit.ui.accounting.ChartOfAccountsViewModel
 import com.example.orbit.ui.accounting.JournalEntriesScreen
 import com.example.orbit.ui.accounting.JournalEntriesViewModel
 import com.example.orbit.ui.accounting.JournalEntryDetailScreen
@@ -68,6 +71,7 @@ private val drawerRoutes = setOf(
     Routes.CLOUD,
     Routes.INVOICES,
     Routes.JOURNAL_ENTRIES,
+    Routes.CHART_OF_ACCOUNTS,
     Routes.REPORTS,
     Routes.DEADLINES,
     Routes.PROFILE
@@ -89,11 +93,17 @@ private fun screenTitle(route: String?): String? = when (route) {
     Routes.INVOICE_DETAIL -> "Detalle del comprobante"
     Routes.JOURNAL_ENTRIES -> "Asientos contables"
     Routes.JOURNAL_ENTRY_DETAIL -> "Detalle del asiento"
+    Routes.CHART_OF_ACCOUNTS -> "Plan de cuentas"
     Routes.REPORTS -> "Libros y balances"
     Routes.DEADLINES -> "Vencimientos"
     Routes.DEADLINE_DETAIL -> "Detalle del vencimiento"
     else -> null
 }
+
+// Crea el ViewModel de una pantalla con las dependencias que recibe
+@Composable
+private inline fun <reified VM : ViewModel> screenViewModel(noinline create: () -> VM): VM =
+    viewModel(factory = viewModelFactory { initializer { create() } })
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -112,13 +122,12 @@ fun AppNavigation(
 
     val logout: () -> Unit = {
         onLogout()
-        // Navegamos a LOGIN y limpiamos TODO el historial
         navController.navigate(Routes.LOGIN) {
             popUpTo(0)
         }
     }
     val changeCompany: () -> Unit = {
-        // Volvemos a elegir empresa, sacando Home del historial
+        // Vuelve a la selección de empresa y saca Home del historial
         navController.navigate(Routes.COMPANY_SELECTION) {
             popUpTo(Routes.HOME) { inclusive = true }
         }
@@ -187,14 +196,7 @@ fun AppNavigation(
             ) {
                 // Rutas públicas
                 composable(Routes.LOGIN) {
-                    val loginViewModel: LoginViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return LoginViewModel(NetworkModule.authRepository) as T
-                            }
-                        }
-                    )
+                    val loginViewModel = screenViewModel { LoginViewModel(NetworkModule.authRepository) }
                     LoginScreen(
                         viewModel = loginViewModel,
                         onLoginSuccess = {
@@ -208,14 +210,7 @@ fun AppNavigation(
 
                 // Rutas protegidas
                 composable(Routes.COMPANY_SELECTION) {
-                    val companySelectionViewModel: CompanySelectionViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return CompanySelectionViewModel(NetworkModule.companyRepository) as T
-                            }
-                        }
-                    )
+                    val companySelectionViewModel = screenViewModel { CompanySelectionViewModel(NetworkModule.companyRepository) }
                     CompanySelectionScreen(
                         viewModel = companySelectionViewModel,
                         onCompanySelected = {
@@ -227,49 +222,31 @@ fun AppNavigation(
                 }
 
                 composable(Routes.HOME) {
-                    val homeViewModel: HomeViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return HomeViewModel(
-                                    NetworkModule.accountingRepository,
-                                    NetworkModule.billingRepository,
-                                    NetworkModule.deadlineRepository
-                                ) as T
-                            }
-                        }
-                    )
+                    val homeViewModel = screenViewModel {
+                        HomeViewModel(
+                            NetworkModule.accountingRepository,
+                            NetworkModule.billingRepository,
+                            NetworkModule.deadlineRepository
+                        )
+                    }
                     HomeScreen(
                         viewModel = homeViewModel,
                         onOpenCloud = { openSection(Routes.CLOUD) },
                         onOpenInvoices = { openSection(Routes.INVOICES) },
                         onOpenJournalEntries = { openSection(Routes.JOURNAL_ENTRIES) },
+                        onOpenChartOfAccounts = { openSection(Routes.CHART_OF_ACCOUNTS) },
                         onOpenReports = { openSection(Routes.REPORTS) },
                         onOpenDeadlines = { openSection(Routes.DEADLINES) }
                     )
                 }
 
                 composable(Routes.PROFILE) {
-                    val profileViewModel: ProfileViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return ProfileViewModel(NetworkModule.userRepository) as T
-                            }
-                        }
-                    )
+                    val profileViewModel = screenViewModel { ProfileViewModel(NetworkModule.userRepository) }
                     ProfileScreen(viewModel = profileViewModel)
                 }
 
                 composable(Routes.CLOUD) { backStackEntry ->
-                    val cloudViewModel: CloudViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return CloudViewModel(NetworkModule.cloudRepository) as T
-                            }
-                        }
-                    )
+                    val cloudViewModel = screenViewModel { CloudViewModel(NetworkModule.cloudRepository) }
                     val savedState = backStackEntry.savedStateHandle
                     val uploaded by savedState.getStateFlow(CLOUD_UPLOADED_KEY, false).collectAsState()
                     CloudScreen(
@@ -283,14 +260,7 @@ fun AppNavigation(
                 }
 
                 composable(Routes.CLOUD_UPLOAD) {
-                    val cloudUploadViewModel: CloudUploadViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return CloudUploadViewModel(NetworkModule.cloudRepository) as T
-                            }
-                        }
-                    )
+                    val cloudUploadViewModel = screenViewModel { CloudUploadViewModel(NetworkModule.cloudRepository) }
                     CloudUploadScreen(
                         viewModel = cloudUploadViewModel,
                         onUploaded = {
@@ -303,14 +273,7 @@ fun AppNavigation(
                 }
 
                 composable(Routes.INVOICES) {
-                    val invoicesViewModel: InvoicesViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return InvoicesViewModel(NetworkModule.billingRepository) as T
-                            }
-                        }
-                    )
+                    val invoicesViewModel = screenViewModel { InvoicesViewModel(NetworkModule.billingRepository) }
                     InvoicesScreen(
                         viewModel = invoicesViewModel,
                         onOpenDetail = { kind, id ->
@@ -330,30 +293,18 @@ fun AppNavigation(
                     val arguments = requireNotNull(backStackEntry.arguments)
                     val kind = BillingDocumentKind.valueOf(requireNotNull(arguments.getString("kind")))
                     val documentId = arguments.getInt("id")
-                    val invoiceDetailViewModel: InvoiceDetailViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return InvoiceDetailViewModel(
-                                    NetworkModule.billingRepository,
-                                    kind,
-                                    documentId
-                                ) as T
-                            }
-                        }
-                    )
+                    val invoiceDetailViewModel = screenViewModel {
+                        InvoiceDetailViewModel(
+                            NetworkModule.billingRepository,
+                            kind,
+                            documentId
+                        )
+                    }
                     InvoiceDetailScreen(viewModel = invoiceDetailViewModel)
                 }
 
                 composable(Routes.JOURNAL_ENTRIES) {
-                    val journalEntriesViewModel: JournalEntriesViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return JournalEntriesViewModel(NetworkModule.accountingRepository) as T
-                            }
-                        }
-                    )
+                    val journalEntriesViewModel = screenViewModel { JournalEntriesViewModel(NetworkModule.accountingRepository) }
                     JournalEntriesScreen(
                         viewModel = journalEntriesViewModel,
                         onOpenDetail = { id ->
@@ -368,41 +319,27 @@ fun AppNavigation(
                     arguments = listOf(navArgument("id") { type = NavType.IntType })
                 ) { backStackEntry ->
                     val entryId = requireNotNull(backStackEntry.arguments).getInt("id")
-                    val journalEntryDetailViewModel: JournalEntryDetailViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return JournalEntryDetailViewModel(
-                                    NetworkModule.accountingRepository,
-                                    entryId
-                                ) as T
-                            }
-                        }
-                    )
+                    val journalEntryDetailViewModel = screenViewModel {
+                        JournalEntryDetailViewModel(
+                            NetworkModule.accountingRepository,
+                            entryId
+                        )
+                    }
                     JournalEntryDetailScreen(viewModel = journalEntryDetailViewModel)
                 }
 
+                composable(Routes.CHART_OF_ACCOUNTS) {
+                    val chartOfAccountsViewModel = screenViewModel { ChartOfAccountsViewModel(NetworkModule.accountingRepository) }
+                    ChartOfAccountsScreen(viewModel = chartOfAccountsViewModel)
+                }
+
                 composable(Routes.REPORTS) {
-                    val reportsViewModel: ReportsViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return ReportsViewModel(NetworkModule.accountingRepository) as T
-                            }
-                        }
-                    )
+                    val reportsViewModel = screenViewModel { ReportsViewModel(NetworkModule.accountingRepository) }
                     ReportsScreen(viewModel = reportsViewModel)
                 }
 
                 composable(Routes.DEADLINES) { backStackEntry ->
-                    val deadlinesViewModel: DeadlinesViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return DeadlinesViewModel(NetworkModule.deadlineRepository) as T
-                            }
-                        }
-                    )
+                    val deadlinesViewModel = screenViewModel { DeadlinesViewModel(NetworkModule.deadlineRepository) }
                     val savedState = backStackEntry.savedStateHandle
                     val completed by savedState.getStateFlow(DEADLINE_COMPLETED_KEY, false).collectAsState()
                     DeadlinesScreen(
@@ -421,17 +358,12 @@ fun AppNavigation(
                     arguments = listOf(navArgument("id") { type = NavType.StringType })
                 ) { backStackEntry ->
                     val deadlineId = requireNotNull(backStackEntry.arguments?.getString("id"))
-                    val deadlineDetailViewModel: DeadlineDetailViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return DeadlineDetailViewModel(
-                                    NetworkModule.deadlineRepository,
-                                    deadlineId
-                                ) as T
-                            }
-                        }
-                    )
+                    val deadlineDetailViewModel = screenViewModel {
+                        DeadlineDetailViewModel(
+                            NetworkModule.deadlineRepository,
+                            deadlineId
+                        )
+                    }
                     DeadlineDetailScreen(
                         viewModel = deadlineDetailViewModel,
                         // La lista se recarga cuando se vuelve a ella

@@ -39,6 +39,6 @@ Contrato verificado contra el c√≥digo de NexusBack en `main` (28/10/2026): acci√
 
 ## Uso en Orbit
 
-- `dto/UserService.kt`: `getCurrentUser()` y `updateCurrentUser()`.
-- `dto/UserRepository.kt`: expone ambas operaciones como `NetworkResult` mediante `SafeApiCall`.
-- `dto/UserDto.kt`: `UserDto` (respuesta) y `UserUpdateDto` (solo nombre y apellido).
+- `data/network/UserService.kt`: `getCurrentUser()` y `updateCurrentUser()`.
+- `data/repository/UserRepository.kt`: expone ambas operaciones como `NetworkResult` mediante `SafeApiCall`.
+- `data/model/UserDto.kt`: `UserDto` (respuesta) y `UserUpdateDto` (solo nombre y apellido).

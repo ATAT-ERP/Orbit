@@ -68,12 +68,11 @@ Alta (`POST`) verificada contra `main` 6757a49 (29/11/2026): `FileViewSet.create
 
 ## Uso en Orbit
 
-- `dto/CloudService.kt`: `getFiles(companyId, query)` (`query` nulo no se envía), `getDownloadUrl(fileId)` y `uploadFile(companyId, file, name)` (multipart; `name` nulo no se envía).
-- `dto/CloudRepository.kt`: expone las tres operaciones como `NetworkResult` mediante `SafeApiCall`. `uploadFile` arma las partes con el nombre y el tipo MIME del archivo elegido.
+- `data/network/CloudService.kt`: `getFiles(companyId, query)` (`query` nulo no se envía), `getDownloadUrl(fileId)` y `uploadFile(companyId, file, name)` (multipart; `name` nulo no se envía).
+- `data/repository/CloudRepository.kt`: expone las tres operaciones como `NetworkResult` mediante `SafeApiCall`. `uploadFile` arma las partes con el nombre y el tipo MIME del archivo elegido.
 - `NetworkResult.Error.errors` conserva los motivos por campo de `NEX-DOC-001`.
-- `dto/NexusBackClient.kt`: el tiempo de envío es de 60 segundos para que una subida de varios MB no se corte con conexiones lentas.
-- `dto/CloudFileDto.kt`: `id`, `name`, `original_name`, `mime_type`, `size` y `created_at`. `company_id`, `category_id` y `updated_at` llegan en la respuesta pero la pantalla no los usa.
-- `dto/DownloadUrlDto.kt`: `url`.
+- `data/network/NexusBackClient.kt`: el tiempo de envío es de 60 segundos para que una subida de varios MB no se corte con conexiones lentas.
+- `data/model/CloudFileDto.kt`: `id`, `name`, `original_name`, `mime_type`, `size` y `created_at`. `company_id`, `category_id` y `updated_at` llegan en la respuesta pero la pantalla no los usa. En el mismo archivo, `DownloadUrlDto` (`url`).
 
 ## No consumido por Orbit
 

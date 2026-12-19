@@ -140,9 +140,9 @@ Contrato verificado contra el código de NexusBack en `main` (`6757a49`, 29/11/2
 
 ## Uso en Orbit
 
-- `dto/BillingService.kt`: `getInvoices`, `getInvoice`, `getCreditNotes`, `getCreditNote`, `getCreditNoteItems` y `getPointsOfSale`.
-- `dto/BillingRepository.kt`: expone cada operación como `NetworkResult` mediante `SafeApiCall`.
-- `dto/InvoiceDto.kt` (`InvoiceDto`, `InvoiceItemDto`, `InvoiceTaxDto`), `dto/CreditNoteDto.kt` (`CreditNoteDto`, `CreditNoteInvoiceDto`, `CreditNoteItemDto`) y `dto/PointOfSaleDto.kt`: solo los campos que muestran el dashboard y la consulta de comprobantes, más los que usan los filtros: en la factura `point_of_sale`, `invoice_type` y `number` (#22).
+- `data/network/BillingService.kt`: `getInvoices`, `getInvoice`, `getCreditNotes`, `getCreditNote`, `getCreditNoteItems` y `getPointsOfSale`.
+- `data/repository/BillingRepository.kt`: expone cada operación como `NetworkResult` mediante `SafeApiCall`.
+- `data/model/BillingDto.kt`: `InvoiceDto`, `InvoiceItemDto`, `InvoiceTaxDto`, `CreditNoteDto`, `CreditNoteInvoiceDto`, `CreditNoteItemDto` y `PointOfSaleDto`, con solo los campos que muestran el dashboard y la consulta de comprobantes, más los que usan los filtros: en la factura `point_of_sale`, `invoice_type` y `number` (#22).
 
 ## Pendiente de verificar
 

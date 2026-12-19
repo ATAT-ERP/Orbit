@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-// Tarjeta blanca con borde, como los paneles de la web
+// Tarjeta blanca con borde para agrupar contenido
 @Composable
 fun PanelCard(
     modifier: Modifier = Modifier,

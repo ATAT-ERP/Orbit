@@ -36,8 +36,8 @@ Fuentes verificadas en NexusBack: `apps/company/api/views.py`, `apps/company/api
 
 ## Implementación
 
-- DTO y acceso a datos: `dto/CompanyDto.kt`, `dto/CompanyService.kt`, `dto/CompanyRepository.kt` (mismo patrón que `UserRepository`). El manejo de errores de red se comparte en `dto/SafeApiCall.kt`.
-- Estado compartido de la empresa activa: `dto/ActiveCompany.kt` (un único objeto observable, sin duplicarse en varios ViewModels).
+- DTO y acceso a datos: `data/model/CompanyDto.kt`, `data/network/CompanyService.kt`, `data/repository/CompanyRepository.kt` (mismo patrón que `UserRepository`). El manejo de errores de red se comparte en `safeApiCall` (`data/network/NetworkResult.kt`).
+- Estado compartido de la empresa activa: `data/session/ActiveCompany.kt` (un único objeto observable, sin duplicarse en varios ViewModels).
 - Pantalla: `ui/company/CompanySelectionScreen.kt` + `ui/company/CompanySelectionViewModel.kt`, con estados de carga, contenido, vacío y error.
 - Presentación: una franja oscura arriba, con el color del menú lateral, el logo, "A.T.A.T. ERP" y "Gestión clara para tu empresa"; encima, la tarjeta "Elegí una empresa" con la cantidad de empresas. Cada empresa muestra nombre, razón social (si difiere del nombre), tipo y ciudad ("Organización" o "Autónomo / individual", como en la web) y CUIT con guiones. Los datos que no vienen se omiten.
 - Navegación: `Routes.COMPANY_SELECTION` en el flujo Login → Selección de empresa → Home. Desde Home, el botón "Cambiar de empresa" vuelve a la selección sin cerrar sesión.

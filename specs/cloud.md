@@ -51,7 +51,7 @@ Permitir que el usuario autenticado consulte, descargue y cargue los archivos de
 ## Dependencias
 
 Contrato consumido: [`docs/nexusback/cloud.md`](../docs/nexusback/cloud.md).
-Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
+Empresa activa: `data/session/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
 
 ## Criterios de aceptación
 
