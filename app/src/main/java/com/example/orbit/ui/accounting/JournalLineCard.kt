@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.orbit.dto.JournalLineDto
+import com.example.orbit.data.model.JournalLineDto
 import com.example.orbit.ui.common.FieldRows
 import com.example.orbit.ui.common.PanelCard
 import com.example.orbit.ui.common.formatAmount

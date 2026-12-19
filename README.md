@@ -16,8 +16,8 @@ Android Studio puede crear `local.properties` con la ruta del SDK de cada equipo
 | --- | --- |
 | Android Gradle Plugin | 8.5.2 |
 | Gradle Wrapper | 8.7 |
-| Kotlin | 1.9.0 |
-| Compose Compiler | 1.5.1 |
+| Kotlin | 1.9.22 |
+| Compose Compiler | 1.5.10 |
 | Compose BOM | 2024.04.01 |
 | Material 3 | 1.2.1 (resuelta por Compose BOM) |
 | Activity Compose | 1.9.0 |
@@ -33,4 +33,4 @@ Sincronizar el proyecto con Gradle en Android Studio y ejecutar en la raíz:
 .\gradlew.bat :app:assembleDebug
 ```
 
-Después, seleccionar un dispositivo y ejecutar la configuración `app` de Android Studio. La pantalla inicial se implementa íntegramente con Compose.
+Después, seleccionar un dispositivo y ejecutar la configuración `app` de Android Studio. Las pantallas se implementan íntegramente con Compose.

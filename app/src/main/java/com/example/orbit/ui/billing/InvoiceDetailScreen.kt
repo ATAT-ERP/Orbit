@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.orbit.dto.InvoiceDto
+import com.example.orbit.data.model.InvoiceDto
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.FieldRows
 import com.example.orbit.ui.common.PanelCard

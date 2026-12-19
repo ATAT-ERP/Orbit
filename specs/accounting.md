@@ -36,7 +36,7 @@ Consultar desde Orbit los asientos contables de la empresa activa registrados en
 ## Dependencias
 
 Contrato consumido: [`docs/nexusback/accounting.md`](../docs/nexusback/accounting.md).
-Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
+Empresa activa: `data/session/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
 Acceso desde el menú lateral ([`navigation.md`](navigation.md)) y desde Home ([`dashboard.md`](dashboard.md)).
 Componentes de filtros compartidos: `ui/common/FilterFields.kt` y `ui/common/ListStates.kt`.
 

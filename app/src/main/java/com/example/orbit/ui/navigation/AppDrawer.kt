@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -141,6 +142,9 @@ fun AppDrawerContent(
             }
             DrawerItem("Asientos contables", Icons.Outlined.Description, currentRoute == Routes.JOURNAL_ENTRIES) {
                 onNavigate(Routes.JOURNAL_ENTRIES)
+            }
+            DrawerItem("Plan de cuentas", Icons.Outlined.AccountTree, currentRoute == Routes.CHART_OF_ACCOUNTS) {
+                onNavigate(Routes.CHART_OF_ACCOUNTS)
             }
             DrawerItem("Reportes contables", Icons.Outlined.BarChart, currentRoute == Routes.REPORTS) {
                 onNavigate(Routes.REPORTS)

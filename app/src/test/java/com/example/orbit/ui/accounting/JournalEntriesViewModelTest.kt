@@ -1,14 +1,14 @@
 package com.example.orbit.ui.accounting
 
-import com.example.orbit.dto.AccountDto
-import com.example.orbit.dto.AccountingRepository
-import com.example.orbit.dto.AccountingService
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.CompanyDto
-import com.example.orbit.dto.GeneralLedgerRowDto
-import com.example.orbit.dto.JournalEntryDetailDto
-import com.example.orbit.dto.JournalEntryDto
-import com.example.orbit.dto.TrialBalanceRowDto
+import com.example.orbit.data.model.AccountDto
+import com.example.orbit.data.model.CompanyDto
+import com.example.orbit.data.model.GeneralLedgerRowDto
+import com.example.orbit.data.model.JournalEntryDetailDto
+import com.example.orbit.data.model.JournalEntryDto
+import com.example.orbit.data.model.TrialBalanceRowDto
+import com.example.orbit.data.network.AccountingService
+import com.example.orbit.data.repository.AccountingRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

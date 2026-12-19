@@ -1,9 +1,9 @@
 package com.example.orbit.ui.profile
 
-import com.example.orbit.dto.UserDto
-import com.example.orbit.dto.UserRepository
-import com.example.orbit.dto.UserService
-import com.example.orbit.dto.UserUpdateDto
+import com.example.orbit.data.model.UserDto
+import com.example.orbit.data.model.UserUpdateDto
+import com.example.orbit.data.network.UserService
+import com.example.orbit.data.repository.UserRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

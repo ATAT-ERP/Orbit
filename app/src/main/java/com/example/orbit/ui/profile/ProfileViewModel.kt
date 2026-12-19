@@ -2,10 +2,10 @@ package com.example.orbit.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.orbit.dto.NetworkResult
-import com.example.orbit.dto.UserDto
-import com.example.orbit.dto.UserRepository
-import com.example.orbit.dto.UserUpdateDto
+import com.example.orbit.data.model.UserDto
+import com.example.orbit.data.model.UserUpdateDto
+import com.example.orbit.data.network.NetworkResult
+import com.example.orbit.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

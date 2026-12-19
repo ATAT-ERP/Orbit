@@ -3,7 +3,7 @@
 ## Fuentes y arquitectura
 
 - Antes de implementar, consultá la documentación pertinente en [`docs/`](docs/ARCHITECTURE.md), la spec de la funcionalidad en [`specs/`](specs/README.md) y el código existente. Seguí sus convenciones reales; distinguí lo ya implementado de lo planificado.
-- Orbit es un cliente Android con Kotlin y Jetpack Compose. Para funcionalidades nuevas, seguí MVVM + Repository y el flujo `Screen → ViewModel → Repository → NexusBack` descrito en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). La base actual solo tiene una pantalla inicial; no crees capas o archivos vacíos para completar el esquema.
+- Orbit es un cliente Android con Kotlin y Jetpack Compose. Para funcionalidades nuevas, seguí MVVM + Repository y el flujo `Screen → ViewModel → Repository → NexusBack` descrito en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). No crees capas o archivos vacíos para completar el esquema.
 - Preferí las APIs oficiales de Kotlin y Android. Mantené la lógica de negocio, los permisos, la integridad y la persistencia en NexusBack. Para llamadas HTTP, verificá primero el contrato real y seguí [`docs/nexusback/INTEGRATION_RULES.md`](docs/nexusback/INTEGRATION_RULES.md); no deduzcas endpoints o campos de una spec.
 
 ## Alcance y criterio

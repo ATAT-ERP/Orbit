@@ -26,7 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.orbit.dto.DeadlineDto
+import com.example.orbit.data.model.DeadlineDto
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.PanelCard
 import com.example.orbit.ui.common.SectionTitle
@@ -117,7 +117,7 @@ private fun SummaryContent(summary: DeadlinesSummary, onOpenDeadlines: () -> Uni
     }
 }
 
-// Rojo con la cantidad de atrasados, o verde con "Todo al día"; abre Vencimientos, como en la web
+// Rojo con la cantidad de atrasados, o verde con "Todo al día"; abre Vencimientos
 @Composable
 private fun OverdueBanner(overdue: Int, onClick: () -> Unit) {
     val hasOverdue = overdue > 0

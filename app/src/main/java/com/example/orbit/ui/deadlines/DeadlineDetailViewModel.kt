@@ -2,10 +2,10 @@ package com.example.orbit.ui.deadlines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.DeadlineDto
-import com.example.orbit.dto.DeadlineRepository
-import com.example.orbit.dto.NetworkResult
+import com.example.orbit.data.model.DeadlineDto
+import com.example.orbit.data.network.NetworkResult
+import com.example.orbit.data.repository.DeadlineRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow

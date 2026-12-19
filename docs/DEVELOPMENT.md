@@ -4,7 +4,7 @@
 
 Abrir la raíz del repositorio con Android Studio Koala (2024.1.1), JDK 17 y Android SDK Platform 34. Para ejecutar la app se necesita un emulador o dispositivo Android con API 26 o superior. El único módulo Gradle es `app`.
 
-Las versiones fijadas por el proyecto son: Android Gradle Plugin 8.5.2, Gradle Wrapper 8.7, Kotlin 1.9.0, Compose Compiler 1.5.1, Compose BOM 2024.04.01 y Activity Compose 1.9.0. El catálogo completo está en `gradle/libs.versions.toml`; `compileSdk` y `targetSdk` son 34 y `minSdk` es 26, según `app/build.gradle.kts`. El BOM resuelve la versión de Material 3; no fijarla por separado en las instrucciones de desarrollo.
+Las versiones fijadas por el proyecto son: Android Gradle Plugin 8.5.2, Gradle Wrapper 8.7, Kotlin 1.9.22, Compose Compiler 1.5.10, Compose BOM 2024.04.01 y Activity Compose 1.9.0. El catálogo completo está en `gradle/libs.versions.toml`; `compileSdk` y `targetSdk` son 34 y `minSdk` es 26, según `app/build.gradle.kts`. El BOM resuelve la versión de Material 3; no fijarla por separado en las instrucciones de desarrollo.
 
 ## Abrir, compilar y ejecutar
 
@@ -21,13 +21,7 @@ En Windows, desde la raíz:
 .\gradlew.bat :app:lintDebug
 ```
 
-La prueba instrumentada requiere un dispositivo conectado o emulador iniciado:
-
-```powershell
-.\gradlew.bat :app:connectedDebugAndroidTest
-```
-
-En macOS o Linux usar `./gradlew` con las mismas tareas. Ejecutar las verificaciones que correspondan al cambio antes de abrir el Pull Request. Las pruebas actuales son las plantillas iniciales; añadir pruebas que comprueben comportamiento real al implementar funcionalidades.
+En macOS o Linux usar `./gradlew` con las mismas tareas. Ejecutar las verificaciones que correspondan al cambio antes de abrir el Pull Request. Las pruebas unitarias están en `app/src/test`, junto al paquete de cada ViewModel, y usan servicios falsos en lugar de NexusBack; añadir pruebas de comportamiento al implementar funcionalidades.
 
 ### Dispositivo físico
 
@@ -35,7 +29,7 @@ Activar las opciones de desarrollador y la depuración USB, conectar el teléfon
 
 ## Entornos y secretos
 
-La base actual no contiene configuración de endpoints, Supabase Auth ni variantes de entorno. Definir la URL de NexusBack y los datos públicos de configuración de Supabase al implementar la integración, con una fuente explícita por entorno y sin fijar direcciones locales en código compartido. Documentar entonces las claves necesarias y cómo se selecciona cada entorno. No subir tokens, contraseñas, claves de servicio o material de firma. `local.properties`, `.idea/` y archivos de firma están excluidos por `.gitignore`; comprobar el diff antes de cada commit. Una clave pública de cliente no sustituye la validación de permisos y tokens en NexusBack.
+La configuración se lee de `local.properties` y llega al código como `BuildConfig`: `SUPABASE_URL` y `SUPABASE_ANON_KEY` para Supabase Auth, y `NEXUSBACK_URL` para NexusBack. Si `NEXUSBACK_URL` no está definida se usa `http://10.0.2.2:8000/api/`, el backend local visto desde el emulador; para un teléfono u otro entorno, definirla con la URL que corresponda (terminada en `/api/`). No subir tokens, contraseñas, claves de servicio o material de firma. `local.properties`, `.idea/` y archivos de firma están excluidos por `.gitignore`; comprobar el diff antes de cada commit. Una clave pública de cliente no sustituye la validación de permisos y tokens en NexusBack.
 
 ## Convenciones de implementación
 

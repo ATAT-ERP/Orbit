@@ -42,7 +42,7 @@ Consultar desde Orbit los vencimientos y tareas de la empresa activa registrados
 ## Dependencias
 
 Contrato consumido: [`docs/nexusback/deadlines.md`](../docs/nexusback/deadlines.md).
-Empresa activa: `dto/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
+Empresa activa: `data/session/ActiveCompany.kt`, establecida en la selección de empresa ([`company.md`](company.md)).
 Acceso desde el menú lateral ([`navigation.md`](navigation.md)) y desde Home ([`dashboard.md`](dashboard.md)).
 Componentes compartidos: filtros y estados de lista de `ui/common`; el estado y su etiqueta en `ui/deadlines/DeadlineState.kt`.
 

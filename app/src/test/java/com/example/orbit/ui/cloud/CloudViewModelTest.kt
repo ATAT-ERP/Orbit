@@ -1,11 +1,11 @@
 package com.example.orbit.ui.cloud
 
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.CloudFileDto
-import com.example.orbit.dto.CloudRepository
-import com.example.orbit.dto.CloudService
-import com.example.orbit.dto.CompanyDto
-import com.example.orbit.dto.DownloadUrlDto
+import com.example.orbit.data.model.CloudFileDto
+import com.example.orbit.data.model.CompanyDto
+import com.example.orbit.data.model.DownloadUrlDto
+import com.example.orbit.data.network.CloudService
+import com.example.orbit.data.repository.CloudRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList

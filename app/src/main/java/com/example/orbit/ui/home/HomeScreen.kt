@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -56,6 +57,7 @@ fun HomeScreen(
     onOpenCloud: () -> Unit,
     onOpenInvoices: () -> Unit,
     onOpenJournalEntries: () -> Unit,
+    onOpenChartOfAccounts: () -> Unit,
     onOpenReports: () -> Unit,
     onOpenDeadlines: () -> Unit
 ) {
@@ -124,6 +126,7 @@ fun HomeScreen(
             QuickAccess(label = "Archivos", icon = Icons.Outlined.Cloud, onClick = onOpenCloud)
             QuickAccess(label = "Comprobantes", icon = Icons.Outlined.Receipt, onClick = onOpenInvoices)
             QuickAccess(label = "Asientos contables", icon = Icons.Outlined.Description, onClick = onOpenJournalEntries)
+            QuickAccess(label = "Plan de cuentas", icon = Icons.Outlined.AccountTree, onClick = onOpenChartOfAccounts)
             QuickAccess(label = "Reportes contables", icon = Icons.Outlined.BarChart, onClick = onOpenReports)
             QuickAccess(label = "Vencimientos", icon = Icons.Outlined.CalendarMonth, onClick = onOpenDeadlines)
         }

@@ -24,7 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.orbit.dto.DeadlineDto
+import com.example.orbit.data.model.DeadlineDto
 import com.example.orbit.ui.common.DateRangeFields
 import com.example.orbit.ui.common.FilterActions
 import com.example.orbit.ui.common.FiltersPanel

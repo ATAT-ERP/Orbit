@@ -30,4 +30,5 @@ Antes de implementar, leer la spec correspondiente y verificar los contratos nec
 - [Comprobantes (Billing)](billing.md)
 - [Asientos contables (Accounting)](accounting.md)
 - [Reportes contables (Accounting)](reports.md)
+- [Plan de cuentas (Accounting)](chart-of-accounts.md)
 - [Vencimientos (Deadlines)](deadlines.md)

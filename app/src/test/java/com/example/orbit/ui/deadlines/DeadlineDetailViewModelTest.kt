@@ -1,11 +1,11 @@
 package com.example.orbit.ui.deadlines
 
-import com.example.orbit.dto.ActiveCompany
-import com.example.orbit.dto.CompanyDto
-import com.example.orbit.dto.DeadlineDto
-import com.example.orbit.dto.DeadlineRepository
-import com.example.orbit.dto.DeadlineService
-import com.example.orbit.dto.DeadlineStatusDto
+import com.example.orbit.data.model.CompanyDto
+import com.example.orbit.data.model.DeadlineDto
+import com.example.orbit.data.model.DeadlineStatusDto
+import com.example.orbit.data.network.DeadlineService
+import com.example.orbit.data.repository.DeadlineRepository
+import com.example.orbit.data.session.ActiveCompany
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
