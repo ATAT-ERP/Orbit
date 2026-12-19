@@ -24,7 +24,7 @@ Fuentes verificadas en NexusBack, revisión `13abaa7`: `apps/users/api/urls.py`,
 
 Una navegación directa a una pantalla protegida sin acceso válido lleva al ingreso. Tras autenticarse, el usuario continúa el flujo correspondiente y selecciona empresa si la funcionalidad la requiere. No se puede volver a contenido protegido mediante navegación hacia atrás después de cerrar o perder la sesión.
 
-La pantalla de ingreso adapta la de PortalWeb (`src/pages/auth/LoginPage.vue`) a una columna: arriba la marca "A.T.A.T. ERP" con "Gestión clara para tu empresa" y debajo una tarjeta "Iniciar sesión" con los campos Email y Contraseña con sus íconos, el mensaje de error en un recuadro y el botón "Ingresar". La tarjeta entra con un fundido breve. No se incluyen "¿Olvidaste tu contraseña?", porque la recuperación está fuera de alcance, ni "Volver al inicio", porque Orbit no tiene una página de inicio pública.
+La pantalla de ingreso adapta la de PortalWeb (`src/pages/auth/LoginPage.vue`) a una columna: arriba la marca "A.T.A.T. ERP" con "Gestión clara para tu empresa" y debajo una tarjeta "Iniciar sesión" con los campos Email y Contraseña con sus íconos, el mensaje de error en un recuadro y el botón "Ingresar". La tarjeta entra con un fundido breve. No se incluyen "¿Olvidaste tu contraseña?", porque la recuperación está fuera de alcance, ni "Volver al inicio", porque Orbit no tiene una página de inicio pública. Debajo de la tarjeta, "Seguinos" muestra los íconos de YouTube, Instagram y TikTok de A.T.A.T.; cada uno abre el perfil en su app o en el navegador (`ui/common/SocialLinks.kt`). Es solo de Orbit: la web no tiene redes.
 
 ## Decisión de Orbit: errores
 

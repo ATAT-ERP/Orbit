@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.orbit.R
+import com.example.orbit.ui.common.SocialLinks
 import com.example.orbit.ui.theme.NavigationActive
 import com.example.orbit.ui.theme.NavigationTextMuted
 import com.example.orbit.ui.theme.TextPrimary
@@ -159,6 +160,13 @@ fun AppDrawerContent(
                 onNavigate(Routes.PROFILE)
             }
             DrawerItem("Cerrar sesión", Icons.AutoMirrored.Outlined.Logout, selected = false, onClick = onLogout)
+
+            SocialLinks(
+                color = NavigationTextMuted,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+            )
         }
     }
 }
