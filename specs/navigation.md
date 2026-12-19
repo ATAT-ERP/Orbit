@@ -19,7 +19,7 @@ Proveer la navegación principal de Orbit: el destino inicial según el estado d
 
 - Adapta el menú lateral de PortalWeb (`src/components/layout/AppLayout.vue`) con sus colores: fondo oscuro, opciones no seleccionadas en blanco atenuado y la opción actual resaltada.
 - Arriba: el logo y el nombre de la app, y el botón de cerrar; debajo, la empresa activa, que al tocarla lleva a la selección de empresa.
-- En el medio, las secciones: Inicio, Archivos, Comprobantes, Asientos contables ([`accounting.md`](accounting.md)), Plan de cuentas ([`chart-of-accounts.md`](chart-of-accounts.md)), Reportes contables ([`reports.md`](reports.md)) y Vencimientos ([`deadlines.md`](deadlines.md)). Abajo: Mi perfil y Cerrar sesión.
+- En el medio, las secciones: Inicio, Archivos, Comprobantes, Asientos contables ([`accounting.md`](accounting.md)), Plan de cuentas ([`chart-of-accounts.md`](chart-of-accounts.md)), Reportes contables ([`reports.md`](reports.md)) y Vencimientos ([`deadlines.md`](deadlines.md)). Abajo: Mi perfil, Cerrar sesión y "Seguinos" con las redes de A.T.A.T., las mismas del login ([`auth.md`](auth.md)).
 - Solo incluye pantallas existentes. Se mantienen los nombres que Orbit ya usa ("Archivos" y "Mi perfil") en lugar de "Cloud" y "Mi cuenta" de la web.
 - Login y la selección de empresa no muestran barra ni menú.
 - En Vencimientos, la barra superior suma el engranaje de los recordatorios ([`deadlines.md`](deadlines.md)).

@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.example.orbit.R
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.PanelCard
+import com.example.orbit.ui.common.SocialLinks
 
 @Composable
 fun LoginScreen(
@@ -202,6 +203,10 @@ fun LoginScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            SocialLinks(color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
