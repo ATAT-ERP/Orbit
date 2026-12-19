@@ -15,13 +15,33 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.Normalizer
 
-// Cuentas de un mismo tipo (Activo, Pasivo...), ordenadas por código
-data class AccountGroup(val type: String, val accounts: List<AccountDto>)
+// Cuenta con las que dependen de ella según el código (1.1 depende de 1)
+data class AccountNode(val account: AccountDto, val children: List<AccountNode>)
+
+// Clasificación (Activo, Pasivo...) con sus cuentas de primer nivel
+data class AccountGroup(val type: String, val roots: List<AccountNode>) {
+    val total: Int get() = roots.sumOf { it.size() }
+}
+
+private fun AccountNode.size(): Int = 1 + children.sumOf { it.size() }
+
+// Fila de la lista: una clasificación o una cuenta
+sealed interface ChartRow {
+    data class Classification(val type: String, val count: Int, val expanded: Boolean) : ChartRow
+
+    // parents: cuentas superiores, de la más alta a la más cercana
+    data class Account(
+        val node: AccountNode,
+        val parents: List<AccountDto>,
+        val depth: Int,
+        val expanded: Boolean
+    ) : ChartRow
+}
 
 sealed interface ChartOfAccountsResult {
     data object Loading : ChartOfAccountsResult
     data class Content(val groups: List<AccountGroup>) : ChartOfAccountsResult {
-        val total: Int get() = groups.sumOf { it.accounts.size }
+        val total: Int get() = groups.sumOf { it.total }
     }
     data object Empty : ChartOfAccountsResult
     data class Error(val message: String) : ChartOfAccountsResult
@@ -29,28 +49,55 @@ sealed interface ChartOfAccountsResult {
 
 data class ChartOfAccountsUiState(
     val query: String = "",
-    // Grupos abiertos en el árbol; la búsqueda no los cambia, así al limpiarla vuelve como estaba
-    val expandedTypes: Set<String> = emptySet(),
-    val selectedAccount: AccountDto? = null,
+    // Una sola clasificación abierta a la vez
+    val expandedType: String? = null,
+    // Agrupaciones abiertas; la búsqueda no las cambia, así al limpiarla vuelve como estaba
+    val expandedIds: Set<Int> = emptySet(),
+    val selected: ChartRow.Account? = null,
     val result: ChartOfAccountsResult = ChartOfAccountsResult.Loading
 ) {
     val searching: Boolean get() = query.isNotBlank()
 
-    // Con búsqueda quedan solo las cuentas que coinciden, dentro de su grupo
-    val visibleGroups: List<AccountGroup>
+    // Sin búsqueda, el árbol con lo que está abierto; con búsqueda, las coincidencias con su ubicación
+    val rows: List<ChartRow>
         get() {
             val groups = (result as? ChartOfAccountsResult.Content)?.groups.orEmpty()
-            if (!searching) return groups
-            val term = normalize(query.trim())
-            return groups
-                .map { group ->
-                    group.copy(accounts = group.accounts.filter { normalize("${it.code} ${it.name}").contains(term) })
-                }
-                .filter { it.accounts.isNotEmpty() }
+            return if (searching) searchRows(groups) else treeRows(groups)
         }
 
-    // Mientras se busca se ven abiertos todos los grupos con resultados
-    fun isExpanded(type: String): Boolean = searching || type in expandedTypes
+    private fun treeRows(groups: List<AccountGroup>): List<ChartRow> = buildList {
+        groups.forEach { group ->
+            val expanded = group.type == expandedType
+            add(ChartRow.Classification(group.type, group.total, expanded))
+            if (expanded) group.roots.forEach { addNode(it, emptyList()) }
+        }
+    }
+
+    private fun MutableList<ChartRow>.addNode(node: AccountNode, parents: List<AccountDto>) {
+        val expanded = node.account.id in expandedIds
+        add(ChartRow.Account(node, parents, parents.size, expanded))
+        if (expanded) node.children.forEach { addNode(it, parents + node.account) }
+    }
+
+    private fun searchRows(groups: List<AccountGroup>): List<ChartRow> {
+        val term = normalize(query.trim())
+        return buildList {
+            groups.forEach { group ->
+                val matches = mutableListOf<ChartRow.Account>()
+                fun visit(node: AccountNode, parents: List<AccountDto>) {
+                    if (normalize("${node.account.code} ${node.account.name}").contains(term)) {
+                        matches += ChartRow.Account(node, parents, depth = 0, expanded = false)
+                    }
+                    node.children.forEach { visit(it, parents + node.account) }
+                }
+                group.roots.forEach { visit(it, emptyList()) }
+                if (matches.isNotEmpty()) {
+                    add(ChartRow.Classification(group.type, matches.size, expanded = true))
+                    addAll(matches)
+                }
+            }
+        }
+    }
 }
 
 class ChartOfAccountsViewModel(private val accountingRepository: AccountingRepository) : ViewModel() {
@@ -78,19 +125,24 @@ class ChartOfAccountsViewModel(private val accountingRepository: AccountingRepos
         _uiState.update { it.copy(query = query) }
     }
 
-    fun toggleGroup(type: String) {
+    // Abrir una clasificación cierra la que estaba abierta
+    fun toggleClassification(type: String) {
+        _uiState.update { it.copy(expandedType = if (it.expandedType == type) null else type) }
+    }
+
+    fun toggleAccount(accountId: Int) {
         _uiState.update { state ->
-            val expanded = if (type in state.expandedTypes) state.expandedTypes - type else state.expandedTypes + type
-            state.copy(expandedTypes = expanded)
+            val ids = state.expandedIds
+            state.copy(expandedIds = if (accountId in ids) ids - accountId else ids + accountId)
         }
     }
 
-    fun openAccount(account: AccountDto) {
-        _uiState.update { it.copy(selectedAccount = account) }
+    fun openAccount(row: ChartRow.Account) {
+        _uiState.update { it.copy(selected = row) }
     }
 
     fun closeAccount() {
-        _uiState.update { it.copy(selectedAccount = null) }
+        _uiState.update { it.copy(selected = null) }
     }
 
     private fun load(companyId: String) {
@@ -101,7 +153,7 @@ class ChartOfAccountsViewModel(private val accountingRepository: AccountingRepos
                 is NetworkResult.Success -> if (response.data.isEmpty()) {
                     ChartOfAccountsResult.Empty
                 } else {
-                    ChartOfAccountsResult.Content(groupByType(response.data))
+                    ChartOfAccountsResult.Content(buildGroups(response.data))
                 }
                 is NetworkResult.Error -> ChartOfAccountsResult.Error(
                     if (response.httpCode == 403) {
@@ -119,13 +171,30 @@ class ChartOfAccountsViewModel(private val accountingRepository: AccountingRepos
     }
 }
 
-// Agrupa por el tipo que informa NexusBack; un tipo desconocido va al final
-private fun groupByType(accounts: List<AccountDto>): List<AccountGroup> {
+// Agrupa por el tipo que informa NexusBack (un tipo desconocido va al final) y arma el árbol de cada uno
+private fun buildGroups(accounts: List<AccountDto>): List<AccountGroup> {
     val order = AccountingLabels.accountTypeValues
     return accounts
         .groupBy { it.accountType }
-        .map { (type, list) -> AccountGroup(type, list.sortedWith(accountCodeOrder)) }
+        .map { (type, list) -> AccountGroup(type, buildTree(list.sortedWith(accountCodeOrder))) }
         .sortedBy { group -> order.indexOf(group.type).takeIf { it >= 0 } ?: order.size }
+}
+
+// NexusBack no informa la cuenta padre: es la cuenta del mismo tipo con el código más largo
+// que contiene al de esta por partes (1.1 para 1.1.01; si no existe, 1). Sin límite de niveles.
+private fun buildTree(sorted: List<AccountDto>): List<AccountNode> {
+    val byCode = sorted.associateBy { it.code }
+    val children = mutableMapOf<String?, MutableList<AccountDto>>()
+    sorted.forEach { account ->
+        val parts = account.code.split(".")
+        val parent = (parts.size - 1 downTo 1)
+            .map { parts.take(it).joinToString(".") }
+            .firstOrNull { it in byCode }
+        children.getOrPut(parent) { mutableListOf() } += account
+    }
+    fun node(account: AccountDto): AccountNode =
+        AccountNode(account, children[account.code].orEmpty().map(::node))
+    return children[null].orEmpty().map(::node)
 }
 
 // Minúsculas y sin acentos, para buscar "credito" y encontrar "Crédito"

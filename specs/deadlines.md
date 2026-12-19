@@ -39,6 +39,18 @@ Consultar desde Orbit los vencimientos y tareas de la empresa activa registrados
 - Errores, con los textos de la web y sin cambiar la tarea mostrada: 403, "No tenés permiso para modificar esta tarea o su compañía está inactiva."; 404, "No se encontró la tarea o ya no tenés acceso a ella."; otro error, "No se pudo actualizar el estado de la tarea."; fallo de conexión, mensaje común. El error aparece sobre el botón y se puede volver a intentar.
 - Diferencias con la web: se completa desde el detalle en lugar del panel del día y se pide confirmación, como indica el issue; la web completa directamente. No se ofrece reabrir.
 
+## Recordatorios
+
+Avisos en el celular de los vencimientos pendientes, pedidos por el equipo junto con el issue #37. Solo existen en Orbit: NexusBack no cambia.
+
+- En Vencimientos, el engranaje de la barra superior abre "Recordatorios": un interruptor "Avisarme de los vencimientos" y el horario (24 h, por defecto 09:00). Guardar aplica el cambio; Cancelar lo descarta.
+- A ese horario, una vez por día, Orbit consulta los vencimientos de todas las empresas del usuario y avisa de cada tarea pendiente que vence en 3 días ("Vence en 3 días: IVA" / "Distribuidora Andina · vence el 22/12/2026") o hoy ("Vence hoy: IVA" / empresa y período). Las tareas vencidas se juntan en un solo aviso diario: con una, "Tarea vencida: Ganancias" / empresa y fecha; con varias, "Tenés 3 tareas vencidas" / "Revisalas en Vencimientos.". Tocar un aviso abre la app.
+- Cada día se vuelve a consultar NexusBack, así una tarea completada deja de avisar.
+- Desde Android 13, al activar los avisos se pide el permiso de notificaciones. Si se rechaza, el diálogo muestra "Para recibir avisos, permití las notificaciones de Orbit en los ajustes del teléfono." y no se activan.
+- El horario se guarda solo en el teléfono. Al cerrar sesión los recordatorios se apagan; sin sesión no se avisa.
+- Android puede demorar el aviso unos minutos para ahorrar batería, y espera a tener conexión para consultar.
+- Código: `reminders/` (lógica de los avisos, horario guardado, revisión diaria con WorkManager y notificaciones) y `ui/deadlines/ReminderSettingsDialog.kt`.
+
 ## Dependencias
 
 Contrato consumido: [`docs/nexusback/deadlines.md`](../docs/nexusback/deadlines.md).
@@ -72,4 +84,5 @@ Componentes compartidos: filtros y estados de lista de `ui/common`; el estado y 
 - Reabrir vencimientos completados.
 - Resumen de vencimientos en Home (#35).
 - Calendario mensual y selector de cliente de la web.
+- Recordatorios con hora exacta (necesitaría el permiso de alarmas exactas) y abrir el detalle de la tarea desde el aviso.
 - Cierre de sesión automático ante `NEX-USR-010`, que PortalWeb hace en esta pantalla: Orbit todavía no lo implementa en ninguna pantalla.

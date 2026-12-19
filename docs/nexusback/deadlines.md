@@ -53,6 +53,7 @@ Los vencimientos son tareas privadas: cada usuario ve solo las propias (`owner`)
 - `data/network/DeadlineService.kt`: `getDeadlines(companyId, dateFrom, dateTo)`, `getDeadline(deadlineId)` y `updateStatus(deadlineId, body)`. Orbit siempre envía `company_id` con la empresa activa; las fechas, solo si están cargadas. No envía `status`: el filtro de estado de Orbit separa los cuatro estados que se muestran sobre la lista completa devuelta.
 - `data/repository/DeadlineRepository.kt`: expone las consultas y `completeDeadline(deadlineId)` como `NetworkResult` mediante `SafeApiCall`.
 - El inicio (#35) usa el mismo listado, sin fechas, para resumir los vencimientos de la empresa activa.
+- Los recordatorios (`reminders/DeadlineReminderWorker.kt`) piden el listado de cada empresa del usuario (`GET /api/companies/`) con `due_date_to` igual a hoy más 3 días, sin fecha desde, para incluir las vencidas.
 - `data/model/DeadlineDto.kt`: todos los campos de la respuesta salvo `owner`, y `DeadlineStatusDto` para el body del `PATCH`.
 
 ## No consumido por Orbit
