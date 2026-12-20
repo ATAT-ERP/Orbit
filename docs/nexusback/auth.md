@@ -45,13 +45,12 @@ el mecanismo funciona de punta a punta.
 - Sin Bearer o Bearer vacío → `401` con `NEX-USR-010` (Bearer mal formado o inválido
   contra Supabase).
 
-## Notas de entorno para pruebas locales
+## Entorno actual
 
-- El emulador Android no resuelve `localhost`; la app debe apuntar a `http://10.0.2.2:8000/api/`.
-- NexusBack corriendo en Docker necesita `10.0.2.2` agregado a `DJANGO_ALLOWED_HOSTS` en
-  `.env`, si no rechaza el request con `DisallowedHost`.
-- El manifest de Orbit necesita `android.permission.INTERNET` y
-  `android:usesCleartextTraffic="true"` (el backend local corre sobre HTTP, no HTTPS).
+Las variantes debug y release apuntan al NexusBack de producción mediante HTTPS. El
+login y logout usan rutas relativas a `/api/`; Supabase Auth utiliza la URL y clave
+pública configuradas en Gradle. Las verificaciones del contrato descritas arriba se
+realizaron en el entorno local y no acreditan el funcionamiento de producción.
 
 ## Pendiente — limitación conocida
 

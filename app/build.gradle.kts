@@ -1,12 +1,3 @@
-import java.util.Properties
-
-val localProperties = Properties().apply {
-    val localPropertiesFile = rootProject.file("local.properties")
-    if (localPropertiesFile.exists()) {
-        load(localPropertiesFile.inputStream())
-    }
-}
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -29,10 +20,10 @@ android {
             useSupportLibrary = true
         }
 
-        // URL de NexusBack; si local.properties no la define, usa el backend local visto desde el emulador
-        buildConfigField("String", "NEXUSBACK_URL", "\"${localProperties.getProperty("NEXUSBACK_URL", "http://10.0.2.2:8000/api/")}\"")
-        buildConfigField("String", "SUPABASE_URL", "\"${localProperties.getProperty("SUPABASE_URL", "")}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperties.getProperty("SUPABASE_ANON_KEY", "")}\"")
+        // Retrofit requiere una barra final; las rutas de los servicios son relativas a /api/.
+        buildConfigField("String", "NEXUSBACK_URL", "\"https://nexusback-p0xi.onrender.com/api/\"")
+        buildConfigField("String", "SUPABASE_URL", "\"https://bpkeuyxfkvikcoavvpyo.supabase.co\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"sb_publishable_tYFFWSOVJ9CeblvgOYSf_w_CVTK_XOM\"")
     }
 
     buildTypes {

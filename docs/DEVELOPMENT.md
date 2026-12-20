@@ -29,7 +29,9 @@ Activar las opciones de desarrollador y la depuración USB, conectar el teléfon
 
 ## Entornos y secretos
 
-La configuración se lee de `local.properties` y llega al código como `BuildConfig`: `SUPABASE_URL` y `SUPABASE_ANON_KEY` para Supabase Auth, y `NEXUSBACK_URL` para NexusBack. Si `NEXUSBACK_URL` no está definida se usa `http://10.0.2.2:8000/api/`, el backend local visto desde el emulador; para un teléfono u otro entorno, definirla con la URL que corresponda (terminada en `/api/`). No subir tokens, contraseñas, claves de servicio o material de firma. `local.properties`, `.idea/` y archivos de firma están excluidos por `.gitignore`; comprobar el diff antes de cada commit. Una clave pública de cliente no sustituye la validación de permisos y tokens en NexusBack.
+Las variantes debug y release usan la configuración de producción versionada en `app/build.gradle.kts`, disponible en `BuildConfig`: `NEXUSBACK_URL` apunta a `https://nexusback-p0xi.onrender.com/api/`, y `SUPABASE_URL` y `SUPABASE_ANON_KEY` configuran Supabase Auth con una clave pública `publishable`. La barra final es necesaria para Retrofit; las rutas de los servicios son relativas a `/api/`. No hacen falta variables de entorno ni propiedades locales para estos servicios. Android Studio puede generar `local.properties` para localizar el SDK; también puede utilizarse `ANDROID_HOME`. No subir tokens, contraseñas, claves secretas o de servicio ni material de firma. Una clave pública de cliente no sustituye la validación de permisos y tokens en NexusBack.
+
+La configuración actual no define una firma release: `assembleRelease` genera un APK sin firmar. Para distribuir una versión release instalable hay que firmarla con la clave de distribución correspondiente; el APK debug utiliza la firma de depuración de Android.
 
 ## Convenciones de implementación
 
