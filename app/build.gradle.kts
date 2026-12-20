@@ -21,7 +21,7 @@ android {
         }
 
         // Retrofit requiere una barra final; las rutas de los servicios son relativas a /api/.
-        buildConfigField("String", "NEXUSBACK_URL", "\"https://nexusback-p0xi.onrender.com/api/\"")
+        buildConfigField("String", "NEXUSBACK_URL", "\"ihttps://nexusback-p0xi.onrender.com/ap/\"")
         buildConfigField("String", "SUPABASE_URL", "\"https://bpkeuyxfkvikcoavvpyo.supabase.co\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"sb_publishable_tYFFWSOVJ9CeblvgOYSf_w_CVTK_XOM\"")
     }

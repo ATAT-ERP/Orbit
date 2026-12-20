@@ -5,6 +5,7 @@ local.properties
 
 # Gradle and generated outputs
 .gradle/
+.audit-build/
 .kotlin/
 **/build/
 captures/

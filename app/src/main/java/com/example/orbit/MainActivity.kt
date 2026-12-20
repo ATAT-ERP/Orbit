@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             OrbitTheme {
                 val sessionStatus by SupabaseClient.client.auth.sessionStatus.collectAsState()
+                val activeCompany by ActiveCompany.current.collectAsState()
                 val coroutineScope = rememberCoroutineScope()
                 val navController = rememberNavController()
 
@@ -41,7 +42,7 @@ class MainActivity : ComponentActivity() {
                 } else {
                     val startDestination = when {
                         sessionStatus !is SessionStatus.Authenticated -> Routes.LOGIN
-                        ActiveCompany.current.value == null -> Routes.COMPANY_SELECTION
+                        activeCompany == null -> Routes.COMPANY_SELECTION
                         else -> Routes.HOME
                     }
                     AppNavigation(

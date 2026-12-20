@@ -25,6 +25,7 @@ Consultar desde Orbit los vencimientos y tareas de la empresa activa registrados
 - Vacío: sin filtros, "No hay vencimientos en esta compañía."; con filtros, "No hay tareas que coincidan con los filtros.".
 - Errores de la lista, con reintento: rango invertido (400), "La fecha final debe ser igual o posterior a la inicial."; otro error, "No se pudieron cargar los vencimientos. Intentá nuevamente."; fallo de conexión, mensaje común de Orbit.
 - La lista observa la empresa activa: al cambiarla se borran los filtros y se vuelve a consultar.
+- El botón "Actualizar" vuelve a consultar conservando los filtros; permanece deshabilitado durante la carga.
 - El detalle se consulta al abrirlo y muestra nombre, estado, vencimiento, período ("—" si no tiene), compañía, fecha de registro y de última modificación, y las observaciones ("Sin observaciones." si no tiene). Errores, con reintento: 404, "No se encontró la tarea o ya no tenés acceso a ella."; otro error, "No se pudo cargar el vencimiento. Intentá nuevamente."; fallo de conexión, mensaje común.
 - Diferencias con la web: lista en lugar de calendario; sin selector de cliente; filtro con cuatro estados en lugar de dos; detalle en una pantalla en lugar del diálogo de edición; sin crear, editar, completar ni eliminar.
 - Además de los `GET`, se usa un único `PATCH` para completar.

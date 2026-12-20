@@ -155,6 +155,44 @@ class DeadlinesViewModelTest {
     }
 
     @Test
+    fun `la consulta sin fechas incluye hoy y conserva los estados devueltos por el servidor`() {
+        val service = FakeDeadlineService(listOf(
+            vencimiento("ayer", "Ayer", "2026-12-19", overdue = true),
+            vencimiento("hoy", "Hoy", "2026-12-20", dueSoon = true),
+            vencimiento("manana", "Mañana", "2026-12-21", dueSoon = true),
+            vencimiento("futuro", "Futuro", "2027-01-20"),
+            vencimiento("completado", "Completado", "2027-01-21", status = "completed")
+        ))
+
+        val viewModel = abrir(service)
+
+        assertEquals(Consulta(), service.consultas.single())
+        assertEquals(listOf("ayer", "hoy", "manana", "futuro", "completado"),
+            viewModel.dias().flatMap { it.second })
+        assertEquals(1, viewModel.uiState.value.counts[DeadlineState.OVERDUE])
+        assertEquals(2, viewModel.uiState.value.counts[DeadlineState.DUE_SOON])
+        assertEquals(1, viewModel.uiState.value.counts[DeadlineState.COMPLETED])
+    }
+
+    @Test
+    fun `buscar nuevamente refleja altas ediciones y bajas recibidas del servidor`() {
+        var datos = listOf(vencimiento("1", "Original", "2026-12-20"))
+        val service = FakeDeadlineService(respuesta = { Response.success(datos) })
+        val viewModel = abrir(service)
+
+        datos = listOf(vencimiento("2", "Nuevo", "2026-12-20", dueSoon = true),
+            vencimiento("1", "Editado", "2026-12-21"))
+        viewModel.search()
+        assertEquals(listOf("2026-12-20" to listOf("2"), "2026-12-21" to listOf("1")), viewModel.dias())
+        val content = viewModel.uiState.value.result as DeadlinesResult.Content
+        assertEquals("Editado", content.days.last().deadlines.single().name)
+
+        datos = emptyList()
+        viewModel.search()
+        assertEquals(DeadlinesResult.Empty(filtered = false), viewModel.uiState.value.result)
+    }
+
+    @Test
     fun `un rango invertido muestra el aviso de fechas`() {
         val cuerpo = """{"due_date_to":["La fecha final debe ser igual o posterior a la inicial."]}"""
             .toResponseBody("application/json".toMediaType())
