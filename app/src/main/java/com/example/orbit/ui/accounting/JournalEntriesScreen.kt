@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -27,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.orbit.data.model.JournalEntryDto
+import com.example.orbit.ui.common.AtatIcons
 import com.example.orbit.ui.common.DateRangeFields
 import com.example.orbit.ui.common.FilterActions
 import com.example.orbit.ui.common.FiltersPanel
@@ -159,7 +158,7 @@ private fun EntryRow(entry: JournalEntryDto, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            IconBadge(Icons.Outlined.Description)
+            IconBadge(AtatIcons.ScrollText)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Asiento N.º ${entry.number}",

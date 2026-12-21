@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.orbit.R
 import com.example.orbit.data.model.CompanyDto
+import com.example.orbit.ui.common.AtatIcons
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.IconBadge
 import com.example.orbit.ui.common.PanelCard
@@ -196,7 +196,7 @@ private fun CompanyRow(company: CompanyDto, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        IconBadge(Icons.Outlined.Business)
+        IconBadge(AtatIcons.Building2)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = company.name,

@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.orbit.ui.common.AtatIcons
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.IconBadge
 import com.example.orbit.ui.common.PanelCard
@@ -92,7 +91,7 @@ private fun ProfileContent(state: ProfileUiState.Content, viewModel: ProfileView
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                IconBadge(Icons.Outlined.Person)
+                IconBadge(AtatIcons.UserRound)
                 Column {
                     Text(
                         text = "Email",
