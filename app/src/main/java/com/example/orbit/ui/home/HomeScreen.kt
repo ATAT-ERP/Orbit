@@ -18,13 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Business
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.orbit.ui.accounting.AccountingLabels
+import com.example.orbit.ui.common.AtatIcons
 import com.example.orbit.ui.common.ErrorMessage
 import com.example.orbit.ui.common.IconBadge
 import com.example.orbit.ui.common.PanelCard
@@ -123,12 +117,12 @@ fun HomeScreen(
 
         SectionTitle("Accesos rápidos")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuickAccess(label = "Archivos", icon = Icons.Outlined.Cloud, onClick = onOpenCloud)
-            QuickAccess(label = "Comprobantes", icon = Icons.Outlined.Receipt, onClick = onOpenInvoices)
-            QuickAccess(label = "Asientos contables", icon = Icons.Outlined.Description, onClick = onOpenJournalEntries)
-            QuickAccess(label = "Plan de cuentas", icon = Icons.Outlined.AccountTree, onClick = onOpenChartOfAccounts)
-            QuickAccess(label = "Reportes contables", icon = Icons.Outlined.BarChart, onClick = onOpenReports)
-            QuickAccess(label = "Vencimientos", icon = Icons.Outlined.CalendarMonth, onClick = onOpenDeadlines)
+            QuickAccess(label = "Archivos", icon = AtatIcons.Cloud, onClick = onOpenCloud)
+            QuickAccess(label = "Vencimientos", icon = AtatIcons.CalendarDays, onClick = onOpenDeadlines)
+            QuickAccess(label = "Plan de cuentas", icon = AtatIcons.BookOpen, onClick = onOpenChartOfAccounts)
+            QuickAccess(label = "Asientos contables", icon = AtatIcons.ScrollText, onClick = onOpenJournalEntries)
+            QuickAccess(label = "Reportes contables", icon = AtatIcons.ChartColumn, onClick = onOpenReports)
+            QuickAccess(label = "Comprobantes", icon = AtatIcons.ReceiptText, onClick = onOpenInvoices)
         }
     }
 }
@@ -145,7 +139,7 @@ private fun DashboardContent(state: HomeUiState.Content) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                IconBadge(Icons.Outlined.Business)
+                IconBadge(AtatIcons.Building2)
                 Column {
                     Text(
                         text = "Empresa activa",
@@ -165,13 +159,13 @@ private fun DashboardContent(state: HomeUiState.Content) {
             StatCard(
                 label = "Asientos",
                 value = state.journalEntryCount.toString(),
-                icon = Icons.Outlined.Description,
+                icon = AtatIcons.ScrollText,
                 modifier = Modifier.weight(1f)
             )
             StatCard(
                 label = "Comprobantes",
                 value = state.invoiceCount?.toString() ?: "No disponible",
-                icon = Icons.Outlined.Receipt,
+                icon = AtatIcons.ReceiptText,
                 modifier = Modifier.weight(1f)
             )
         }

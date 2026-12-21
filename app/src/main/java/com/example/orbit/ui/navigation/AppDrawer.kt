@@ -14,17 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Business
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.orbit.R
+import com.example.orbit.ui.common.AtatIcons
 import com.example.orbit.ui.common.SocialLinks
 import com.example.orbit.ui.theme.NavigationActive
 import com.example.orbit.ui.theme.NavigationTextMuted
@@ -107,7 +98,7 @@ fun AppDrawerContent(
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Outlined.Business, contentDescription = null)
+                Icon(AtatIcons.Building2, contentDescription = null)
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -132,34 +123,35 @@ fun AppDrawerContent(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            DrawerItem("Inicio", Icons.Outlined.Home, currentRoute == Routes.HOME) {
+            DrawerItem("Inicio", AtatIcons.Home, currentRoute == Routes.HOME) {
                 onNavigate(Routes.HOME)
             }
-            DrawerItem("Archivos", Icons.Outlined.Cloud, currentRoute == Routes.CLOUD) {
+            // Mismo orden que el menú de PortalWeb
+            DrawerItem("Archivos", AtatIcons.Cloud, currentRoute == Routes.CLOUD) {
                 onNavigate(Routes.CLOUD)
             }
-            DrawerItem("Comprobantes", Icons.Outlined.Receipt, currentRoute == Routes.INVOICES) {
-                onNavigate(Routes.INVOICES)
+            DrawerItem("Vencimientos", AtatIcons.CalendarDays, currentRoute == Routes.DEADLINES) {
+                onNavigate(Routes.DEADLINES)
             }
-            DrawerItem("Asientos contables", Icons.Outlined.Description, currentRoute == Routes.JOURNAL_ENTRIES) {
-                onNavigate(Routes.JOURNAL_ENTRIES)
-            }
-            DrawerItem("Plan de cuentas", Icons.Outlined.AccountTree, currentRoute == Routes.CHART_OF_ACCOUNTS) {
+            DrawerItem("Plan de cuentas", AtatIcons.BookOpen, currentRoute == Routes.CHART_OF_ACCOUNTS) {
                 onNavigate(Routes.CHART_OF_ACCOUNTS)
             }
-            DrawerItem("Reportes contables", Icons.Outlined.BarChart, currentRoute == Routes.REPORTS) {
+            DrawerItem("Asientos contables", AtatIcons.ScrollText, currentRoute == Routes.JOURNAL_ENTRIES) {
+                onNavigate(Routes.JOURNAL_ENTRIES)
+            }
+            DrawerItem("Reportes contables", AtatIcons.ChartColumn, currentRoute == Routes.REPORTS) {
                 onNavigate(Routes.REPORTS)
             }
-            DrawerItem("Vencimientos", Icons.Outlined.CalendarMonth, currentRoute == Routes.DEADLINES) {
-                onNavigate(Routes.DEADLINES)
+            DrawerItem("Comprobantes", AtatIcons.ReceiptText, currentRoute == Routes.INVOICES) {
+                onNavigate(Routes.INVOICES)
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            DrawerItem("Mi perfil", Icons.Outlined.Person, currentRoute == Routes.PROFILE) {
+            DrawerItem("Mi perfil", AtatIcons.UserRound, currentRoute == Routes.PROFILE) {
                 onNavigate(Routes.PROFILE)
             }
-            DrawerItem("Cerrar sesión", Icons.AutoMirrored.Outlined.Logout, selected = false, onClick = onLogout)
+            DrawerItem("Cerrar sesión", AtatIcons.LogOut, selected = false, onClick = onLogout)
 
             SocialLinks(
                 color = NavigationTextMuted,

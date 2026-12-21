@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.orbit.ui.common.AtatIcons
 import com.example.orbit.ui.common.DateRangeFields
 import com.example.orbit.ui.common.FilterActions
 import com.example.orbit.ui.common.FiltersPanel
@@ -193,7 +192,7 @@ private fun DocumentRow(row: BillingDocumentRow, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            IconBadge(Icons.Outlined.Receipt)
+            IconBadge(AtatIcons.ReceiptText)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = row.type,
